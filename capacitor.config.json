@@ -1,0 +1,11 @@
+{
+  "appId": "com.twon.strategy",
+  "appName": "1+1=2N",
+  "webDir": "app",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

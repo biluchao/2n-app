@@ -1,0 +1,16 @@
+{
+  "name": "two-n-strategy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "1+1=2N 策略终端：多币种看盘、行情分类、核对、统计与学习",
+  "scripts": {
+    "sync:web": "node -e \"console.log('web assets live in app/')\""
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.1",
+    "@capacitor/core": "6.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.1"
+  }
+}
