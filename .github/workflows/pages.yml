@@ -18,6 +18,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: 版本号
+        run: |
+          V=$(git log -1 --format=%cd --date=format:%Y.%m%d.%H%M%S)
+          echo "APP_VERSION=$V" >> "$GITHUB_ENV"
+      - run: python3 scripts/set_version.py
       - uses: actions/configure-pages@v5
         with:
           enablement: true

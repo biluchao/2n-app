@@ -3,9 +3,16 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE_PATH: ${{ github.workspace }}/keystore/2n.p12
+      KEYSTORE_PASS: 2n-update-2026
+      KEY_ALIAS: 2n
+      KEY_PASS: 2n-update-2026
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,11 +22,39 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: 版本号（同一提交的 APK 与 PWA 用同一个）
+        run: |
+          V=$(git log -1 --format=%cd --date=format:%Y.%m%d.%H%M%S)
+          {
+            echo "APP_VERSION=$V"
+            echo "APP_VERSION_CODE=${GITHUB_RUN_NUMBER}"
+            echo "RELEASE_NOTES<<EOF"
+            git log -1 --pretty=%s
+            echo "EOF"
+          } >> "$GITHUB_ENV"
       - run: npm install --no-audit --no-fund
       - run: npx cap add android
+      - name: 写入版本号与 version.json
+        run: python3 scripts/set_version.py
+      - name: 固定签名 + versionCode
+        run: python3 scripts/prepare_android.py
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: 发布到 GitHub Release（应用内更新从这里下载）
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.APP_VERSION }}
+          name: 1+1=2N v${{ env.APP_VERSION }}
+          body: ${{ env.RELEASE_NOTES }}
+          files: app/version.json
+          make_latest: true
+      - name: 追加 APK 资产
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk /tmp/2n-app.apk
+          gh release upload "v${APP_VERSION}" /tmp/2n-app.apk --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/upload-artifact@v4
         with:
           name: 2n-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: /tmp/2n-app.apk
