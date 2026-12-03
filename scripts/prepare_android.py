@@ -44,3 +44,43 @@ if "signingConfigs.stable" not in s:
     s = s.rstrip() + block
 GRADLE.write_text(s, encoding="utf-8")
 print("android version %s (%s) + stable signing ok" % (ver, code))
+
+# == 2N 前台服务：清单权限 + service/receiver + 通知小图标（由 prepare_android.py 注入）==
+MANIFEST = ROOT / "android" / "app" / "src" / "main" / "AndroidManifest.xml"
+if not MANIFEST.exists():
+    sys.exit("ERROR: 缺少 AndroidManifest.xml")
+m = MANIFEST.read_text(encoding="utf-8")
+
+if "FOREGROUND_SERVICE" not in m:
+    perms = (
+        '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n'
+        '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />\n'
+        '    <uses-permission android:name="android.permission.WAKE_LOCK" />\n'
+    )
+    anchor = '    <!-- Permissions -->'
+    if anchor in m:
+        m = m.replace(anchor, perms + anchor, 1)
+    else:
+        m = m.replace("</manifest>", perms + "</manifest>", 1)
+
+if "AndroidForegroundService" not in m:
+    block = (
+        '\n        <receiver android:name="io.capawesome.capacitorjs.plugins.foregroundservice.NotificationActionBroadcastReceiver" />\n'
+        '        <service android:name="io.capawesome.capacitorjs.plugins.foregroundservice.AndroidForegroundService"\n'
+        '            android:foregroundServiceType="dataSync"\n'
+        '            android:exported="false" />\n'
+    )
+    m = m.replace("    </application>", block + "    </application>", 1)
+
+MANIFEST.write_text(m, encoding="utf-8")
+
+# 通知小图标：直接复用启动图标，落成 drawable 资源
+res = ROOT / "android" / "app" / "src" / "main" / "res"
+dst = res / "drawable" / "ic_stat_2n.png"
+if not dst.exists():
+    for cand in ["mipmap-xxxhdpi/ic_launcher.png", "mipmap-xxhdpi/ic_launcher.png", "mipmap-xhdpi/ic_launcher.png"]:
+        src = res / cand
+        if src.exists():
+            dst.write_bytes(src.read_bytes())
+            break
+print("foreground service manifest + icon ok")
