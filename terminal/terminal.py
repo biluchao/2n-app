@@ -19,7 +19,10 @@ VER = "term/v1"
 HOSTS = ["https://data-api.binance.vision/api/v3/klines",
          "https://api.binance.com/api/v3/klines",
          "https://api1.binance.com/api/v3/klines"]
-ROOT = os.path.dirname(os.path.abspath(__file__))
+if getattr(sys, "frozen", False):
+    ROOT = os.path.dirname(os.path.abspath(sys.executable))   # 打包成 exe 后，数据放在 exe 旁边
+else:
+    ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "data")
 os.makedirs(DATA, exist_ok=True)
 LOG = os.path.join(DATA, "log.jsonl")
@@ -69,6 +72,106 @@ def fetch_klines(sym, iv, lim):
             last = str(e)[:120]
     _state["lastErr"] = last
     raise RuntimeError("取数失败：" + (last or "网络不通"))
+
+
+
+
+# ============ 本地行情库：电脑下载一次，手机直接读（不再每次都拉币安） ============
+BARDIR = os.path.join(DATA, "bars")
+os.makedirs(BARDIR, exist_ok=True)
+IV_MS = {"1m": 60000, "3m": 180000, "5m": 300000, "15m": 900000, "30m": 1800000,
+         "1h": 3600000, "2h": 7200000, "4h": 14400000, "6h": 21600000,
+         "8h": 28800000, "12h": 43200000, "1d": 86400000}
+
+
+def bar_file(sym, iv):
+    return os.path.join(BARDIR, "%s_%s.json" % (sym.upper(), iv))
+
+
+def bars_load(sym, iv):
+    try:
+        with open(bar_file(sym, iv), "r", encoding="utf-8") as f:
+            j = json.load(f)
+        rows = j.get("rows") if isinstance(j, dict) else j
+        return rows if isinstance(rows, list) else []
+    except Exception:
+        return []
+
+
+def bars_save(sym, iv, rows):
+    if not rows:
+        return 0
+    old = bars_load(sym, iv)
+    m = {}
+    for r in old + rows:
+        if isinstance(r, list) and len(r) >= 6:
+            m[int(r[0])] = r
+    merged = [m[k] for k in sorted(m)]
+    tmp = bar_file(sym, iv) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({"sym": sym.upper(), "interval": iv, "rows": merged,
+                   "updated": int(time.time())}, f)
+    os.replace(tmp, bar_file(sym, iv))
+    return len(merged)
+
+
+def bars_fetch_pages(sym, iv, want):
+    """从最新往过去翻页，最多 want 根；返回按时间升序的原样数组"""
+    step = IV_MS.get(iv, 300000)
+    out = {}
+    end = None
+    guard = 0
+    while len(out) < want and guard < 40:
+        guard += 1
+        n = min(1000, want - len(out))
+        q = {"symbol": sym, "interval": iv, "limit": n}
+        if end:
+            q["endTime"] = end
+        raw = None
+        last = None
+        for base in HOSTS:
+            try:
+                req = urllib.request.Request(base + "?" + urllib.parse.urlencode(q),
+                                             headers={"User-Agent": "2n-terminal"})
+                got = json.loads(urllib.request.urlopen(req, timeout=25).read().decode("utf-8"))
+                if isinstance(got, list) and got:
+                    raw = got
+                    break
+            except Exception as e:
+                last = str(e)[:100]
+        if not raw:
+            raise RuntimeError("下载失败：" + (last or "网络不通"))
+        for r in raw:
+            out[int(r[0])] = r
+        if len(raw) < n:
+            break
+        end = int(raw[0][0]) - 1
+    return [out[k] for k in sorted(out)]
+
+
+def bars_get(sym, iv, lim):
+    """优先读本地库；库里不够新就去抓并合并。返回最多 lim 根"""
+    lim = max(50, min(5000, int(lim)))
+    step = IV_MS.get(iv, 300000)
+    local = bars_load(sym, iv)
+    fresh = False
+    if local:
+        last_ms = int(local[-1][0])
+        fresh = (time.time() * 1000 - last_ms) < step * 2
+    if len(local) >= lim and fresh:
+        return local[-lim:]
+    try:
+        need = max(lim, 1000 if lim > 500 else 500)
+        got = bars_fetch_pages(sym, iv, need)
+        bars_save(sym, iv, got)
+        local = bars_load(sym, iv)
+    except Exception:
+        if local:
+            return local[-lim:]
+        raise
+    if len(local) < lim:
+        return local
+    return local[-lim:]
 
 
 def read_log():
@@ -245,17 +348,20 @@ class H(BaseHTTPRequestHandler):
                                    "collector": _state["collector"], "lastFetch": _state["lastFetch"],
                                    "lastErr": _state["lastErr"], "bars": _state["bars"],
                                    "log": len(rows), "openOrders": len([o for o in orders if o.get("status") == "open"]),
-                                   "symbols": load_cfg().get("symbols", ["BTCUSDT"])})
+                                   "symbols": load_cfg().get("symbols", ["BTCUSDT"]),
+                               "diskBars": {f[:-5]: len(bars_load(f.split("_")[0], "_".join(f[:-5].split("_")[1:])))
+                                            for f in os.listdir(BARDIR) if f.endswith(".json")}})
         if path == "/api/bars":
             if not self._auth():
                 return self._send({"ok": False, "error": "token"}, 401)
             sym = (qs.get("symbol") or ["BTCUSDT"])[0].upper()
             iv = (qs.get("interval") or ["5m"])[0]
             lim = int((qs.get("limit") or ["500"])[0])
-            lim = max(50, min(1000, lim))
+            lim = max(50, min(5000, lim))
             try:
-                raw = fetch_klines(sym, iv, lim)
-                return self._send({"ok": True, "symbol": sym, "interval": iv, "raw": raw})
+                raw = bars_get(sym, iv, lim)
+                return self._send({"ok": True, "symbol": sym, "interval": iv, "raw": raw,
+                                   "fromDisk": len(bars_load(sym, iv)) - len(raw)})
             except Exception as e:
                 return self._send({"ok": False, "error": str(e)}, 502)
         if path == "/api/log":
@@ -441,6 +547,9 @@ def main():
     ap.add_argument("--token", default="")
     ap.add_argument("--symbols", default="BTCUSDT,ETHUSDT")
     ap.add_argument("--interval", default="5m")
+    ap.add_argument("--download", action="store_true", help="只下载历史行情到 data/bars 然后退出")
+    ap.add_argument("--days", type=int, default=30)
+    ap.add_argument("--intervals", default="5m")
     a = ap.parse_args()
     cfg = load_cfg()
     if a.token:
@@ -449,6 +558,23 @@ def main():
     cfg["symbols"] = [s.strip().upper() for s in a.symbols.split(",") if s.strip()]
     cfg["interval"] = a.interval
     save_cfg(cfg)
+    if a.download:
+        total = 0
+        for iv in [x.strip() for x in a.intervals.split(",") if x.strip()]:
+            step = IV_MS.get(iv, 300000)
+            want = max(200, min(20000, int(a.days * 86400000 / step)))
+            for sym in cfg["symbols"]:
+                t0 = time.time()
+                try:
+                    rows = bars_fetch_pages(sym, iv, want)
+                    n = bars_save(sym, iv, rows)
+                    total += n
+                    print("下载 %s %s：本次 %d 根，库里共 %d 根，用时 %.1fs"
+                          % (sym, iv, len(rows), n, time.time() - t0), flush=True)
+                except Exception as e:
+                    print("下载失败 %s %s：%s" % (sym, iv, e), flush=True)
+        print("全部完成，累计 %d 根；目录 %s" % (total, BARDIR))
+        return
     H.token = cfg["token"]
     ex_load()
     stop = threading.Event()

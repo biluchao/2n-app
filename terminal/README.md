@@ -2,6 +2,25 @@
 
 手机端只做「看 + 控制」，行情采集、记录存储、订单处理都在电脑上跑。纯 Python 标准库，**不用 pip 装任何东西**。
 
+## 0. Windows 客户端（不用装 Python）
+
+到 https://github.com/biluchao/2n-app/releases/latest 下载 **`2n-terminal.exe`**（每次发版自动打包），放到一个空目录里双击运行即可：
+
+```bat
+2n-terminal.exe --port 8788 --token 你设一个口令
+```
+
+首次运行 Windows 会弹防火墙提示，勾上「专用网络」并允许。数据（行情库、记录、密钥）都会落在 exe 同目录的 `data\`。
+
+### 先下载历史行情（以后手机读电脑，几乎秒开）
+
+```bat
+2n-terminal.exe --download --symbols BTCUSDT,ETHUSDT --intervals 5m,15m,1h --days 30
+```
+
+下完再正常启动；之后再跑同一条命令就是增量补新 K 线（库里有就不重复下）。
+
+
 ## 1. 启动
 
 ```bat
@@ -62,6 +81,7 @@ App → 工具 → 「电脑终端 · 联动」：
 
 ```
 terminal/data/
+  bars/          本机行情库（--download 下的历史 K 线，手机读这里）
   log.jsonl      手机同步来的交易记录
   orders.json    纸面订单
   exchange.json  API 密钥（600）

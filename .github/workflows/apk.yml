@@ -58,3 +58,32 @@ jobs:
         with:
           name: 2n-debug-apk
           path: /tmp/2n-app.apk
+
+  win:
+    needs: apk
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 版本号（与 APK 同一提交同一个 tag）
+        shell: bash
+        run: echo "APP_VERSION=$(git log -1 --format=%cd --date=format:%Y.%m%d.%H%M%S)" >> "$GITHUB_ENV"
+      - name: 打包 Windows 客户端 exe
+        working-directory: terminal
+        run: |
+          python -m pip install --quiet pyinstaller
+          pyinstaller --onefile --name 2n-terminal terminal.py
+      - name: 挂到同一个 Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "v${APP_VERSION}" "terminal/dist/2n-terminal.exe" --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 2n-terminal-win
+          path: terminal/dist/2n-terminal.exe
