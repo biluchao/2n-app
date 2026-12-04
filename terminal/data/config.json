@@ -1,0 +1,8 @@
+{
+ "token": "test123",
+ "symbols": [
+  "BTCUSDT",
+  "ETHUSDT"
+ ],
+ "interval": "5m"
+}
