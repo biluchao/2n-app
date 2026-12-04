@@ -1,0 +1,9 @@
+如果 2n-terminal.exe 打不开（提示缺 dll，或电脑是 Win7/精简版系统），用这个办法：
+
+1. 装 Python（3.8 及以上都行，Win7 请装 3.8.10）：https://www.python.org/downloads/
+   安装时勾上 “Add Python to PATH”
+2. 把这个文件夹放到硬盘上（例如 D:\2n-terminal\），里面应有：
+   terminal.py、启动.bat
+3. 双击 启动.bat，按菜单选 1 下载行情、2 启动服务。
+
+不需要 pip 安装任何第三方库，全部用 Python 自带的标准库。
