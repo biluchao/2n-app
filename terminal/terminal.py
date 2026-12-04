@@ -588,7 +588,16 @@ def main():
             except Exception as e:
                 print("预热失败 %s：%s" % (s2, e), flush=True)
     threading.Thread(target=warm, daemon=True).start()
-    srv = ThreadingHTTPServer(("0.0.0.0", a.port), H)
+    srv = None
+    for p in range(a.port, a.port + 20):
+        try:
+            srv = ThreadingHTTPServer(("0.0.0.0", p), H)
+            a.port = p
+            break
+        except OSError as e:
+            print("端口 %d 被占用（%s），换下一个…" % (p, e), flush=True)
+    if srv is None:
+        raise RuntimeError("8788~%d 端口都占用了，先关掉别的程序再试" % (a.port + 19))
     print("2N 终端已启动  http://0.0.0.0:%d" % a.port)
     print("口令：%s" % cfg["token"])
     print("手机端填：http://电脑局域网IP:%d  ＋ 上面这个口令" % a.port)
@@ -602,5 +611,26 @@ def main():
         print("\n已停止")
 
 
+def _boot():
+    """把真实错误留下来，别让窗口一闪就没。"""
+    try:
+        main()
+    except BaseException:
+        import traceback
+        tb = traceback.format_exc()
+        sys.stderr.write(tb)
+        try:
+            with open(os.path.join(DATA, "crash.log"), "a", encoding="utf-8") as f:
+                f.write("\n===== %s =====\n%s" % (time.strftime("%Y-%m-%d %H:%M:%S"), tb))
+            print("\n错误已记录到 %s" % os.path.join(DATA, "crash.log"))
+        except Exception:
+            pass
+        print("\n启动失败，把上面这段（或 data\\crash.log）发给我。")
+        try:
+            input("按回车键关闭窗口...")
+        except Exception:
+            time.sleep(60)
+
+
 if __name__ == "__main__":
-    main()
+    _boot()
