@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把交易所最近的 K 线写成静态镜像：app/data/live/<SYM>_<tf>.json
+"""v1.1 把交易所最近的 K 线写成静态镜像：app/data/live/<SYM>_<tf>.json
 
 手机上直连币安经常被网络挡住 / TLS 握手卡住，页面的实时拉取就会一直失败，
 图表停在「安装包里内置的那一段」不再前进。这个脚本在 GitHub Actions 上跑

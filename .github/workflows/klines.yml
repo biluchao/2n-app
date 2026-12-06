@@ -4,6 +4,11 @@ name: klines-mirror
 on:
   schedule:
     - cron: "*/10 * * * *"
+  # 改镜像脚本 / 工作流本身时立刻跑一次（顺便验证整条链路）
+  push:
+    paths:
+      - 'scripts/fetch_live.py'
+      - '.github/workflows/klines.yml'
   workflow_dispatch:
 permissions:
   contents: write
