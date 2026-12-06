@@ -1,0 +1,31 @@
+name: klines-mirror
+# 每 10 分钟把最近 K 线写成静态镜像 app/data/live/*.json → 页面在连不上交易所时用它自动续盘。
+# 只改 app/data/live/：apk.yml 用 paths-ignore 忽略这条路径，所以不会每 10 分钟发一次 APK。
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: klines
+  cancel-in-progress: true
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 拉取并写镜像
+        run: python3 scripts/fetch_live.py
+      - name: 提交（有变化才提交）
+        run: |
+          git config user.name "2N Data"
+          git config user.email "data@users.noreply.github.com"
+          git add app/data/live
+          if git diff --cached --quiet; then
+            echo "镜像无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "data: klines mirror $(date -u +%FT%TZ)"
+          git push

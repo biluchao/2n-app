@@ -2,6 +2,8 @@ name: build-apk
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'app/data/live/**'   # 行情镜像是 10 分钟一次的数据提交，不该每次重发 APK
   workflow_dispatch:
 permissions:
   contents: write
