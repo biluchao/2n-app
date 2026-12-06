@@ -9,6 +9,7 @@ on:
     paths:
       - 'scripts/fetch_live.py'
       - '.github/workflows/klines.yml'
+      - '.github/ticks/**'        # 手机侧心跳提交（GitHub cron 不稳时兜底触发）
   workflow_dispatch:
 permissions:
   contents: write
