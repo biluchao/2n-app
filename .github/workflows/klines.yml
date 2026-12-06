@@ -12,6 +12,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write   # 需要 dispatch Pages 部署（GITHUB_TOKEN 触发的 push 不会自动再起工作流）
 concurrency:
   group: klines
   cancel-in-progress: true
@@ -23,7 +24,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: 拉取并写镜像
         run: python3 scripts/fetch_live.py
-      - name: 提交（有变化才提交）
+      - name: 提交并重新部署 Pages（有变化才做）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "2N Data"
           git config user.email "data@users.noreply.github.com"
@@ -34,3 +37,7 @@ jobs:
           fi
           git commit -m "data: klines mirror $(date -u +%FT%TZ)"
           git push
+          # GITHUB_TOKEN 推的提交不会自动触发别的 workflow，要显式叫一次 Pages 部署，
+          # 否则线上同源镜像会一直停在上一次人工发布的那份。
+          sleep 3
+          gh workflow run pages.yml --ref main
