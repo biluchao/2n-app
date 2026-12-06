@@ -56,6 +56,7 @@ if "FOREGROUND_SERVICE" not in m:
         '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n'
         '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />\n'
         '    <uses-permission android:name="android.permission.WAKE_LOCK" />\n'
+        '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n'
     )
     anchor = '    <!-- Permissions -->'
     if anchor in m:
