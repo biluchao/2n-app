@@ -3,7 +3,7 @@ name: klines-mirror
 # 只改 app/data/live/：apk.yml 用 paths-ignore 忽略这条路径，所以不会每 10 分钟发一次 APK。
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/5 * * * *"
   # 改镜像脚本 / 工作流本身时立刻跑一次（顺便验证整条链路）
   push:
     paths:
