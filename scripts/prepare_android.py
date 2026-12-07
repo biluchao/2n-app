@@ -85,3 +85,71 @@ if not dst.exists():
             dst.write_bytes(src.read_bytes())
             break
 print("foreground service manifest + icon ok")
+
+# == 2N 开机恢复（由 prepare_android.py 注入）：BOOT_COMPLETED 只发一条通知，
+# Android 10+ 不允许后台直接拉起界面，用户点一下才打开 App 恢复后台守护。
+MANIFEST2 = MANIFEST.read_text(encoding="utf-8")
+if "BOOT_COMPLETED" not in MANIFEST2:
+    MANIFEST2 = MANIFEST2.replace(
+        "    <!-- Permissions -->",
+        '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <!-- Permissions -->',
+        1,
+    )
+    MANIFEST2 = MANIFEST2.replace(
+        "    </application>",
+        '''
+        <receiver android:name=".BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>''',
+        1,
+    )
+    MANIFEST2.write_text(MANIFEST2, encoding="utf-8")
+
+JAVA = ROOT / "android" / "app" / "src" / "main" / "java" / "com" / "twon" / "strategy"
+JAVA.mkdir(parents=True, exist_ok=True)
+BOOT_JAVA = '''package com.twon.strategy;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+
+/** 手机重启后提醒打开一次：Android 10+ 不允许后台直接拉起界面，只能发通知等用户点。 */
+public class BootReceiver extends BroadcastReceiver {
+  @Override
+  public void onReceive(Context ctx, Intent intent) {
+    try {
+      if (intent == null || !Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) return;
+      NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+      if (nm == null) return;
+      String ch = "2n-boot";
+      if (Build.VERSION.SDK_INT >= 26) {
+        nm.createNotificationChannel(new NotificationChannel(ch, "开机恢复提醒", NotificationManager.IMPORTANCE_HIGH));
+      }
+      Intent open = new Intent(ctx, MainActivity.class);
+      open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+      int flags = Build.VERSION.SDK_INT >= 23
+          ? (PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)
+          : PendingIntent.FLAG_UPDATE_CURRENT;
+      PendingIntent pi = PendingIntent.getActivity(ctx, 77, open, flags);
+      Notification.Builder b = Build.VERSION.SDK_INT >= 26
+          ? new Notification.Builder(ctx, ch) : new Notification.Builder(ctx);
+      b.setContentTitle("1+1=2N · 点一下恢复信号守护")
+       .setContentText("手机重启后要打开一次 App，后台取数和提醒才会继续")
+       .setSmallIcon(android.R.drawable.stat_notify_sync)
+       .setContentIntent(pi).setAutoCancel(true);
+      if (Build.VERSION.SDK_INT >= 16) b.setPriority(Notification.PRIORITY_HIGH);
+      nm.notify(7788, b.build());
+    } catch (Exception e) { }
+  }
+}
+'''
+(JAVA / "BootReceiver.java").write_text(BOOT_JAVA, encoding="utf-8")
+print("boot receiver injected")
