@@ -184,7 +184,7 @@ function openDay(key){
   var list=S.entries.filter(function(e){var t=new Date(e.ts);return t>=w[0]&&t<w[1];}).sort(function(a,b){return b.ts-a.ts;});
   var t=sumRange(w[0],w[1]);
   $('dayTitle').textContent=key+' 明细';
-  $('daySub').textContent='支 ¥'+money(t.out)+' · 收 ¥'+money(t.in)+' · '+list.length+' 笔';
+  $('daySub').textContent='支 ¥'+money(t.out)+' · 收 ¥'+money(t.in)+' · 净 ¥'+money(t.in-t.out)+' · '+list.length+' 笔';
   $('dayBody').innerHTML=list.length?list.map(function(e){
     var isIn=e.cls==='income';
     return '<div class="e"><div class="ic'+(isIn?' in':'')+'">'+(isIn?'收':'支')+'</div>'+
@@ -240,7 +240,8 @@ function renderFolds(){
     var r=periodRange(x[0]),s=sumRange(r.from,r.to),net=s.in-s.out;
     html+='<div class="card"><div class="card-b" style="padding:8px 10px 10px">'+
       '<details class="fold"><summary><span class="fl">'+x[1]+'</span>'+
-      '<span class="fr">'+fmtRange(r)+' · 支 <b>'+money(s.out)+'</b> 收 <b>'+money(s.in)+'</b></span>'+
+      '<span class="fr">'+fmtRange(r)+' · 支 <b>'+money(s.out)+'</b> 收 <b>'+money(s.in)+
+      '</b> 净 <b class="'+(net<0?'neg':'pos')+'">'+money(net)+'</b></span>'+
       '<span class="caret">▸</span></summary>'+
       '<div class="fold-b">'+repHTML(s)+'</div></details></div></div>';
   });
@@ -278,6 +279,7 @@ function openFinance(range,title,auto){
     '<div class="ft">'+fmtRange(range)+'</div></div>'+
     '<div class="fin-grid"><div class="f"><div class="k">进项</div><div class="v in">'+money(r.in)+'</div></div>'+
     '<div class="f"><div class="k">支出</div><div class="v">'+money(r.out)+'</div></div>'+
+    '<div class="f"><div class="k">净利润</div><div class="v '+(net>=0?'pos':'neg')+'">'+money(net)+'</div></div>'+
     '<div class="f"><div class="k">笔数</div><div class="v">'+r.n+'</div></div></div>';
   h+='<div class="card" style="margin:0"><div class="card-b" style="padding:8px 10px"><div class="fin-list">';
   if(!rank.length)h+='<div class="empty">这段没有记录</div>';
@@ -481,6 +483,12 @@ function init(){
   renderAll();
   setTimeout(checkRollover,600);
   pollAuto();setInterval(pollAuto,15000);
+  setTimeout(function(){
+    if(!notiBridge())return;
+    var sc=seen();if(sc.notiAsked)return;
+    sc.notiAsked=1;setSeen(sc);
+    ask('开启每天上午 10:00 / 下午 15:00 记账提醒？',scheduleNoti);
+  },2500);
   document.addEventListener('visibilitychange',function(){if(!document.hidden){checkRollover();pollAuto();}});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 }
