@@ -25,9 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: 拉取并写镜像
         run: python3 scripts/fetch_live.py
-      - name: 提交并重新部署 Pages（有变化才做）
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: 提交镜像（有变化才做；网页版已冻结，不再触发 Pages 部署）
         run: |
           git config user.name "2N Data"
           git config user.email "data@users.noreply.github.com"
@@ -38,7 +36,3 @@ jobs:
           fi
           git commit -m "data: klines mirror $(date -u +%FT%TZ)"
           git push
-          # GITHUB_TOKEN 推的提交不会自动触发别的 workflow，要显式叫一次 Pages 部署，
-          # 否则线上同源镜像会一直停在上一次人工发布的那份。
-          sleep 3
-          gh workflow run pages.yml --ref main

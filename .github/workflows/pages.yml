@@ -1,7 +1,6 @@
 name: deploy-pwa
 on:
-  push:
-    branches: [main]
+  # 只维护 APK：网页版冻结在 v178，不再随 push 自动发布（需要时手动 workflow_dispatch）
   workflow_dispatch:
 permissions:
   contents: read
