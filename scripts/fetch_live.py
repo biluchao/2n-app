@@ -27,11 +27,11 @@ HOSTS = [
     "https://api1.binance.com/api/v3/klines",
 ]
 
-# (品种, 周期, 根数)：6 个品种的 5m 是主图，BTC 的 3m/15m/1h 是副周期复盘
+# (品种, 周期, 根数)：6 个品种的 5m 是主图，BTC 的 3m/15m/1h 是副周期复盘（v181 提到 600 根，跨周期更稳）
 WANT = [
     ("BTCUSDT", "5m", 300), ("ETHUSDT", "5m", 300), ("SOLUSDT", "5m", 300),
     ("BNBUSDT", "5m", 300), ("XRPUSDT", "5m", 300), ("DOGEUSDT", "5m", 300),
-    ("BTCUSDT", "15m", 300), ("BTCUSDT", "1h", 300), ("BTCUSDT", "3m", 300),
+    ("BTCUSDT", "15m", 600), ("BTCUSDT", "1h", 600), ("BTCUSDT", "3m", 600),
 ]
 IV = {"5m": 300000, "15m": 900000, "1h": 3600000, "3m": 180000}
 
