@@ -5,6 +5,7 @@ on:
     paths-ignore:
       - 'app/data/live/**'   # 行情镜像是 10 分钟一次的数据提交，不该每次重发 APK
       - 'scripts/fetch_live.py'
+      - 'ledger/**'
       - '.github/workflows/klines.yml'
       - '.github/ticks/**'
   workflow_dispatch:

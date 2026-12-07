@@ -1,0 +1,7 @@
+{
+  "appId": "com.biluchao.jizhang",
+  "appName": "记账",
+  "webDir": "app",
+  "server": {"androidScheme": "https"},
+  "android": {"allowMixedContent": false}
+}

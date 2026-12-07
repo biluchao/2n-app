@@ -1,0 +1,63 @@
+name: build-jizhang
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ledger/**'
+      - '.github/workflows/jizhang.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+defaults:
+  run:
+    working-directory: ledger
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_PATH: ${{ github.workspace }}/keystore/2n.p12
+      KEYSTORE_PASS: 2n-update-2026
+      KEY_ALIAS: 2n
+      KEY_PASS: 2n-update-2026
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: 版本号
+        run: |
+          V=$(git log -1 --format=%cd --date=format:%Y.%m%d.%H%M%S)
+          {
+            echo "APP_VERSION=$V"
+            echo "APP_VERSION_CODE=${GITHUB_RUN_NUMBER}"
+            echo "RELEASE_NOTES<<EOF"
+            git log -1 --pretty=%s
+            echo "EOF"
+          } >> "$GITHUB_ENV"
+      - run: npm install --no-audit --no-fund
+      - run: npx cap add android
+      - name: 写版本号
+        run: python3 scripts/set_version.py
+      - name: 签名 + 支付监听原生代码 + 图标
+        run: python3 scripts/prepare_android.py
+      - run: npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: 发布
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: jz-v${{ env.APP_VERSION }}
+          name: 记账 v${{ env.APP_VERSION }}
+          body: ${{ env.RELEASE_NOTES }}
+          files: |
+            app/version.json
+          make_latest: false
+      - name: 追加 APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk /tmp/jizhang.apk
+          gh release upload "jz-v${APP_VERSION}" /tmp/jizhang.apk --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

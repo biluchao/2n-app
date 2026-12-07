@@ -1,0 +1,14 @@
+{
+  "name": "jizhang",
+  "version": "1.0.0",
+  "private": true,
+  "description": "记账：每日开销 / 进账 / 周期报表",
+  "dependencies": {
+    "@capacitor/android": "6.2.1",
+    "@capacitor/core": "6.2.1",
+    "@capacitor/local-notifications": "6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.1"
+  }
+}

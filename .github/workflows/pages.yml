@@ -22,12 +22,22 @@ jobs:
           V=$(git log -1 --format=%cd --date=format:%Y.%m%d.%H%M%S)
           echo "APP_VERSION=$V" >> "$GITHUB_ENV"
       - run: python3 scripts/set_version.py
+      - name: 记账版本号
+        run: |
+          cd ledger
+          python3 scripts/set_version.py
       - uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: 组装站点（2N 在根，记账在 /ledger）
+        run: |
+          mkdir -p _site
+          cp -r app/. _site/
+          mkdir -p _site/ledger
+          cp -r ledger/app/. _site/ledger/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: app
+          path: _site
       - name: wait for artifact
         run: sleep 15
       - id: deployment
