@@ -157,7 +157,7 @@ public class BootReceiver extends BroadcastReceiver {
 print("boot receiver injected")
 
 # == 2N 图标与名称（v182）：全密度启动图 / 自适应前景 / 状态栏剪影 + 应用名 2N ==
-ICON_SRC = ROOT / "app" / "icons"
+ICON_SRC = ROOT / "icons"
 RES = ROOT / "android" / "app" / "src" / "main" / "res"
 if ICON_SRC.exists():
     for _d in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
