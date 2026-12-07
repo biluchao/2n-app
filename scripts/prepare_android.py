@@ -143,7 +143,9 @@ public class BootReceiver extends BroadcastReceiver {
           ? new Notification.Builder(ctx, ch) : new Notification.Builder(ctx);
       b.setContentTitle("1+1=2N · 点一下恢复信号守护")
        .setContentText("手机重启后要打开一次 App，后台取数和提醒才会继续")
-       .setSmallIcon(android.R.drawable.stat_notify_sync)
+       .setSmallIcon(ctx.getResources().getIdentifier("ic_stat_2n", "drawable", ctx.getPackageName()) != 0
+           ? ctx.getResources().getIdentifier("ic_stat_2n", "drawable", ctx.getPackageName())
+           : android.R.drawable.stat_notify_sync)
        .setContentIntent(pi).setAutoCancel(true);
       if (Build.VERSION.SDK_INT >= 16) b.setPriority(Notification.PRIORITY_HIGH);
       nm.notify(7788, b.build());
@@ -153,3 +155,55 @@ public class BootReceiver extends BroadcastReceiver {
 '''
 (JAVA / "BootReceiver.java").write_text(BOOT_JAVA, encoding="utf-8")
 print("boot receiver injected")
+
+# == 2N 图标与名称（v182）：全密度启动图 / 自适应前景 / 状态栏剪影 + 应用名 2N ==
+ICON_SRC = ROOT / "app" / "icons"
+RES = ROOT / "android" / "app" / "src" / "main" / "res"
+if ICON_SRC.exists():
+    for _d in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
+        for _n in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+            _src = ICON_SRC / ("mipmap-" + _d) / _n
+            if _src.exists():
+                _dst = RES / ("mipmap-" + _d) / _n
+                _dst.parent.mkdir(parents=True, exist_ok=True)
+                _dst.write_bytes(_src.read_bytes())
+        _src = ICON_SRC / ("drawable-" + _d) / "ic_stat_2n.png"
+        if _src.exists():
+            _dst = RES / ("drawable-" + _d) / "ic_stat_2n.png"
+            _dst.parent.mkdir(parents=True, exist_ok=True)
+            _dst.write_bytes(_src.read_bytes())
+    _src = ICON_SRC / "drawable" / "ic_stat_2n.png"
+    if _src.exists():
+        _dst = RES / "drawable" / "ic_stat_2n.png"
+        _dst.parent.mkdir(parents=True, exist_ok=True)
+        _dst.write_bytes(_src.read_bytes())
+    _ANY = RES / "mipmap-anydpi-v26"
+    _ANY.mkdir(parents=True, exist_ok=True)
+    _XML = ('<?xml version="1.0" encoding="utf-8"?>\n'
+            '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+            '    <background android:drawable="@color/ic_launcher_background"/>\n'
+            '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n'
+            '</adaptive-icon>\n')
+    for _n in ("ic_launcher.xml", "ic_launcher_round.xml"):
+        (_ANY / _n).write_text(_XML, encoding="utf-8")
+    _VAL = RES / "values"
+    _VAL.mkdir(parents=True, exist_ok=True)
+    (_VAL / "ic_launcher_background.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+        '    <color name="ic_launcher_background">#0B0B0F</color>\n</resources>\n',
+        encoding="utf-8")
+    print("2n icons injected")
+STR = RES / "values" / "strings.xml"
+if STR.exists():
+    txt = STR.read_text(encoding="utf-8")
+    txt2 = re.subn(r'(<string name="app_name">)[^<]*(</string>)', r'\g<1>2N\g<2>', txt)
+    if txt2[1]:
+        STR.write_text(txt2[0], encoding="utf-8")
+        print("app_name -> 2N")
+MAN = ROOT / "android" / "app" / "src" / "main" / "AndroidManifest.xml"
+if MAN.exists():
+    xml = MAN.read_text(encoding="utf-8")
+    xml2 = re.subn(r'android:label="[^"]*"', 'android:label="2N"', xml, count=1)
+    if xml2[1]:
+        MAN.write_text(xml2[0], encoding="utf-8")
+        print("manifest label -> 2N")

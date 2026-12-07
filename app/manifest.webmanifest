@@ -1,7 +1,7 @@
 {
-  "name": "1+1=2N 策略终端",
+  "name": "2N 策略终端",
   "short_name": "2N",
-  "description": "多币种看盘 · 行情分类 · 8 项核对 · 自动统计与学习",
+  "description": "2N · 多币种看盘 · 8 项核对 · 统计与学习",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
