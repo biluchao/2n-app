@@ -88,7 +88,10 @@ function renderBook(){
       (isIn?'进账':'消费')+'</div><div class="sp"></div>'+
       '<div class="cs"><b>'+m.n+' 笔</b>本月</div></div>'+
       '<div class="group-h"><span class="gn">'+def.name+'</span><span class="gs">'+(isIn?'进账':'支出')+'</span></div>'+
-      '<div class="rows">';
+      '<div class="rows">'+
+      '<button class="irow custom" data-add="'+cls+'|__custom__">'+
+      '<span class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>'+
+      '<span class="lb">自定义<em>记账</em></span></button>';
     def.items.forEach(function(item){
       html+='<button class="irow'+(isIn?' in':'')+'" data-add="'+cls+'|'+item+'">'+
         '<span class="ico">'+(ICON[item]||'')+'</span><span class="lb">'+item+'</span></button>';
@@ -122,11 +125,19 @@ function nearestPage(){
 function renderPager(){var ds=document.querySelectorAll('#pager i');for(var i=0;i<ds.length;i++)ds[i].className=i===S.page?'on':'';}
 
 /* ---------- 输入 ---------- */
-function openInput(cls,item){
-  S.inCtx={cls:cls,item:item};
+function openInput(cls,item,custom){
+  S.inCtx={cls:cls,item:item,custom:!!custom};
   var def=DEF[cls],isIn=def.kind==='in';
-  $('inTitle').textContent=item;
+  $('inTitle').textContent=custom?'自定义':item;
   $('inSub').textContent=def.name+' · '+(isIn?'进账':'支出');
+  var nl=$('inNameLab'),nb=$('inNameBox');
+  if(custom){
+    nl.style.display='block';nb.style.display='block';
+    var last='';try{last=localStorage.getItem('jz.cname.'+cls)||'';}catch(e){}
+    $('inName').value=last;
+  }else{
+    nl.style.display='none';nb.style.display='none';$('inName').value='';
+  }
   $('inLabel').textContent=isIn?'进账多少元':'消费多少元';
   $('inAmt').value='';updateLive();
   var chips=$('inChips');chips.innerHTML='';
@@ -136,22 +147,29 @@ function openInput(cls,item){
     chips.appendChild(b);
   });
   $('inMask').classList.add('open');
-  setTimeout(function(){$('inAmt').focus();},80);
+  setTimeout(function(){(custom?$('inName'):$('inAmt')).focus();},80);
 }
 function itemSum(cls,item,from,to){var s=0;S.entries.forEach(function(x){if(x.cls!==cls||x.item!==item)return;var t=new Date(x.ts);if(t>=from&&t<to)s+=x.amt;});return s;}
+function curItem(){
+  if(!S.inCtx)return '';
+  if(!S.inCtx.custom)return S.inCtx.item;
+  return (($('inName').value||'').trim())||'自定义';
+}
 function updateLive(){
   if(!S.inCtx)return;
-  var d=dayWin(),m=monthWin();
-  $('inLive').innerHTML='今天 <b>¥'+money(itemSum(S.inCtx.cls,S.inCtx.item,d[0],d[1]))+'</b> · 本月 <b>¥'+money(itemSum(S.inCtx.cls,S.inCtx.item,m[0],m[1]))+'</b>';
+  var d=dayWin(),m=monthWin(),it=curItem();
+  $('inLive').innerHTML='今天 <b>¥'+money(itemSum(S.inCtx.cls,it,d[0],d[1]))+'</b> · 本月 <b>¥'+money(itemSum(S.inCtx.cls,it,m[0],m[1]))+'</b>';
 }
 function closeInput(){$('inMask').classList.remove('open');S.inCtx=null;}
 function saveInput(){
   if(!S.inCtx)return;
   var v=parseFloat($('inAmt').value);
   if(!isFinite(v)||v<=0){toast('额度要大于 0');return;}
+  var name=curItem();
+  if(S.inCtx.custom){try{localStorage.setItem('jz.cname.'+S.inCtx.cls,name);}catch(e){}}
   S.entries.push({id:'e'+Date.now()+Math.random().toString(36).slice(2,6),ts:Date.now(),
-    cls:S.inCtx.cls,item:S.inCtx.item,amt:Math.round(v*100)/100});
-  save();toast('已记 '+S.inCtx.item+' ¥'+money(v));closeInput();renderAll();
+    cls:S.inCtx.cls,item:name,amt:Math.round(v*100)/100});
+  save();toast('已记 '+name+' ¥'+money(v));closeInput();renderAll();
 }
 
 /* ---------- 日历 ---------- */
@@ -431,10 +449,14 @@ function ask(msg,cb){if(window.confirm(msg))cb();}
 function bind(){
   $('pages').addEventListener('click',function(e){
     var a=e.target.closest('[data-add]');if(!a)return;
-    var p=a.getAttribute('data-add').split('|');openInput(p[0],p[1]);
+    var p=a.getAttribute('data-add').split('|');
+    if(p[1]==='__custom__')openInput(p[0],'自定义',true);
+    else openInput(p[0],p[1],false);
   });
   $('inClose').onclick=closeInput;$('inCancel').onclick=closeInput;$('inSave').onclick=saveInput;
   $('inAmt').addEventListener('input',updateLive);
+  $('inName').addEventListener('input',updateLive);
+  $('inName').addEventListener('keydown',function(e){if(e.key==='Enter')$('inAmt').focus();});
   $('inAmt').addEventListener('keydown',function(e){if(e.key==='Enter')saveInput();});
   $('inMask').addEventListener('click',function(e){if(e.target===$('inMask'))closeInput();});
   $('calPrev').onclick=function(){S.calM--;if(S.calM<0){S.calM=11;S.calY--;}renderCalendar();};

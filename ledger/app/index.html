@@ -266,6 +266,52 @@ button{font:inherit;color:var(--ink);cursor:pointer}
   border-radius:11px;opacity:0;pointer-events:none;transition:.2s;z-index:120;white-space:nowrap}
 #toast.show{opacity:1;transform:translateX(-50%)}
 @media (min-width:640px){body{max-width:600px;margin:0 auto}}
+
+/* ===== v2 界面升级 ===== */
+html,body{font-family:"PingFang SC","SF Pro Text","SF Pro Display","Helvetica Neue",-apple-system,BlinkMacSystemFont,"Noto Sans SC","Noto Sans CJK SC",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-size:13.5px;letter-spacing:.005em}
+body{background:
+  radial-gradient(1200px 520px at 50% -18%,#F8F8FA 0%,rgba(248,248,250,0) 60%),
+  linear-gradient(180deg,#ECECF0 0%,#E7E7EB 55%,#EAEAEE 100%)}
+#top{padding:6px 2px 14px;gap:10px}
+#top .logo{width:34px;height:34px;border-radius:11px}
+#top .logo span{font-size:16px}
+#top .t{font-size:17.5px;letter-spacing:.01em}
+#top .sub{font-size:9px;letter-spacing:.14em}
+.iconbtn{width:36px;height:34px;border-radius:12px;background-image:linear-gradient(180deg,#FFFFFF,#F9F9FB)}
+.card{border-radius:20px;box-shadow:0 1px 1px rgba(10,10,12,.04),0 10px 30px -22px rgba(10,10,12,.5),inset 0 1px 0 rgba(255,255,255,.9)}
+.cpage-h{padding:10px 6px 12px}
+.cpage-h .ct{font-size:29px;letter-spacing:-.02em}
+.cpage-h .cs b{font-size:16px}
+.rows{gap:9px}
+.irow{min-height:100px;border-radius:17px;padding:12px 13px;border:1px solid rgba(10,10,11,.06);
+  box-shadow:0 1px 1px rgba(10,10,12,.04),0 6px 16px -14px rgba(10,10,12,.4),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:transform .14s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease,background .14s ease}
+.irow:active{transform:scale(.955);box-shadow:inset 0 1px 5px rgba(10,10,12,.10)}
+.irow .ico{width:36px;height:36px;border-radius:11px}
+.irow .lb{font-size:17.5px;font-weight:650}
+.irow.custom{background:linear-gradient(180deg,#FFFCF8 0%,#FFFFFF 62%);border-color:rgba(232,89,12,.26);
+  box-shadow:0 1px 1px rgba(232,89,12,.06),0 8px 20px -16px rgba(232,89,12,.5),inset 0 1px 0 #fff}
+.irow.custom .ico{background:rgba(232,89,12,.12)}
+.irow.custom .ico svg{stroke:var(--acc);stroke-width:1.9}
+.irow.custom .lb em{font-style:normal;font-size:9px;color:var(--acc);margin-left:5px;font-weight:800;letter-spacing:.06em}
+#tabBar{background:rgba(244,244,247,.88);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  border-top:1px solid rgba(10,10,11,.06);padding-top:7px}
+#tabBar button{font-size:12.5px;letter-spacing:.02em}
+.mask.open{animation:fade .18s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{background:#F6F6F8;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(10,10,12,.18)}
+.dialog{border-radius:22px;background:#F7F7F9;box-shadow:0 24px 60px -20px rgba(10,10,12,.45)}
+.namebox{background:#fff;border:1px solid rgba(10,10,11,.10);border-radius:12px;padding:10px 12px;margin-bottom:8px;
+  box-shadow:inset 0 1px 2px rgba(10,10,12,.04)}
+.namebox input{width:100%;border:0;outline:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:var(--ink);letter-spacing:.01em}
+.namebox input::placeholder{color:#C2C2CB;font-weight:500;font-size:12px}
+.acts button.pri{background:linear-gradient(180deg,#F06A1E,#E8590C);border-color:#E15A0E;
+  box-shadow:0 6px 16px -8px rgba(232,89,12,.7),inset 0 1px 0 rgba(255,255,255,.28)}
+.cal button{border-radius:11px}
+.cal button.today{box-shadow:inset 0 0 0 1.6px var(--ink)}
+.fold{border-radius:16px}
+.fin-adv{border-radius:13px}
 </style>
 </head>
 <body>
@@ -324,6 +370,8 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div class="mask center" id="inMask"><div class="dialog">
   <div class="sh"><div><div class="t" id="inTitle">记一笔</div><div class="s" id="inSub">—</div></div><div class="sp"></div>
     <button class="x" id="inClose">×</button></div>
+  <div class="lab" id="inNameLab" style="display:none">名称</div>
+  <div class="namebox" id="inNameBox" style="display:none"><input id="inName" type="text" placeholder="比如：进货、维修、其他" maxlength="12" autocomplete="off"></div>
   <div class="lab" id="inLabel">输入额度</div>
   <div class="amtbox"><span class="cur">¥</span><input id="inAmt" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
   <div class="chips" id="inChips"></div>
