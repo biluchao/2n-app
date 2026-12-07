@@ -106,7 +106,7 @@ if "BOOT_COMPLETED" not in MANIFEST2:
     </application>''',
         1,
     )
-    MANIFEST2.write_text(MANIFEST2, encoding="utf-8")
+    MANIFEST.write_text(MANIFEST2, encoding="utf-8")
 
 JAVA = ROOT / "android" / "app" / "src" / "main" / "java" / "com" / "twon" / "strategy"
 JAVA.mkdir(parents=True, exist_ok=True)
