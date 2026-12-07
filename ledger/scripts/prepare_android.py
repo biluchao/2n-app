@@ -80,7 +80,7 @@ print("manifest ok")
 # ---- 图标 ----
 RES = AND / "app" / "src" / "main" / "res"
 for dpi in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
-    src_d = ROOT / "icons" / "android" / ("mipmap-" + dpi)
+    src_d = ROOT / "icons" / "launcher" / ("mipmap-" + dpi)
     dst_d = RES / ("mipmap-" + dpi)
     dst_d.mkdir(parents=True, exist_ok=True)
     for name in ("ic_launcher.png", "ic_launcher_round.png", "jz_fg.png"):
