@@ -61,9 +61,10 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 /* 记账页 */
 .book{margin-top:2px}
 .pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:2px;
+  scroll-padding:0 2px;overscroll-behavior-x:contain;
   scrollbar-width:none;-ms-overflow-style:none}
 .pages::-webkit-scrollbar{display:none}
-.cpage{flex:0 0 100%;scroll-snap-align:center}
+.cpage{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
 .cpage-h{display:flex;align-items:flex-end;gap:8px;padding:8px 6px 10px}
 .cpage-h .ct{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1}
 .cpage-h .cw{font-size:9.5px;color:var(--gray);letter-spacing:.1em;margin-left:2px;padding-bottom:2px}

@@ -103,12 +103,21 @@ function renderBook(){
   var next=document.createElement('button');next.textContent='›';next.onclick=function(){goPage(S.page+1);};
   pager.appendChild(next);
   box.scrollTo({left:S.page*(box.scrollWidth/3),behavior:'auto'});
+  requestAnimationFrame(function(){var el=box.children[S.page];if(el)box.scrollLeft=el.offsetLeft;});
 }
 function goPage(i){
   S.page=Math.max(0,Math.min(MAJOR.length-1,i));
   var box=$('pages'),el=box.children[S.page];
-  box.scrollTo({left:el?el.offsetLeft-2:0,behavior:'auto'});
+  box.scrollTo({left:el?el.offsetLeft:0,behavior:'smooth'});
   renderPager();
+}
+function nearestPage(){
+  var box=$('pages'),best=0,bd=1e9;
+  for(var k=0;k<box.children.length;k++){
+    var d=Math.abs(box.children[k].offsetLeft-box.scrollLeft);
+    if(d<bd){bd=d;best=k;}
+  }
+  return best;
 }
 function renderPager(){var ds=document.querySelectorAll('#pager i');for(var i=0;i<ds.length;i++)ds[i].className=i===S.page?'on':'';}
 
@@ -455,14 +464,13 @@ function bind(){
   $('tabBar').addEventListener('click',function(e){
     var b=e.target.closest('button[data-tab]');if(!b)return;switchTab(b.dataset.tab);
   });
-  var box=$('pages'),sx=0,dx=0;
-  box.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;dx=0;},{passive:true});
-  box.addEventListener('touchmove',function(e){dx=e.touches[0].clientX-sx;},{passive:true});
-  box.addEventListener('touchend',function(){if(Math.abs(dx)>40)goPage(S.page+(dx<0?1:-1));});
+  var box=$('pages'),st=0;
   box.addEventListener('scroll',function(){
-    var i=0,best=1e9;
-    for(var k=0;k<box.children.length;k++){var d=Math.abs(box.children[k].offsetLeft-2-box.scrollLeft);if(d<best){best=d;i=k;}}
-    if(i!==S.page&&i>=0&&i<MAJOR.length){S.page=i;renderPager();}
+    clearTimeout(st);
+    st=setTimeout(function(){
+      var i=nearestPage();
+      if(i!==S.page){S.page=i;renderPager();}
+    },70);
   },{passive:true});
 }
 
