@@ -1,6 +1,10 @@
 name: deploy-pwa
 on:
-  # 只维护 APK：网页版冻结在 v178，不再随 push 自动发布（需要时手动 workflow_dispatch）
+  # 记账前端随 ledger 改动自动发布；2N 根站点仍冻结在 v178（需要时手动 workflow_dispatch）
+  push:
+    paths:
+      - "ledger/**"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 permissions:
   contents: read
