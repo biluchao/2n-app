@@ -17050,5 +17050,64 @@ body,#wrap *{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragin
 #wrap #wrap .card .kv>span:nth-child(4n+1),#wrap #wrap .card .kv>span:nth-child(4n+2){background:#FFFFFF!important}
 #wrap #wrap .card .kv>span:nth-child(4n+3),#wrap #wrap .card .kv>span:nth-child(4n+4){background:#F1F4F8!important}
 </style>
+<style id="v237">
+/* v237 卡片终稿：10px 白卡 / 无表格无线条 / 苹方 / 标题大一号 / 模块浅灰 / 药丸按钮白→深橙 */
+:root{--r10:10px;--deep:#D9721F}
+html,body,#wrap{background:#F2F4F7!important}
+body,#wrap *{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Helvetica Neue",Arial,sans-serif!important}
+/* 1+5 白卡 10px，纯色覆盖，无图片无阴影 */
+#wrap .card,#wrap .card.dark,#wrap section.card,#wrap .card.cat,#wrap .tgrp{
+  background:#FFFFFF!important;background-image:none!important;border:1px solid #EEF1F5!important;
+  border-radius:10px!important;box-shadow:none!important}
+/* 6 模块：浅灰小卡，同样 10px */
+#wrap .cat .card,#wrap .tgrp .card,#wrap .card-bd .st3-cell,#wrap .card-bd .st4-phase,
+#wrap .card-bd .m4,#wrap .card-bd .kv,#wrap .card-bd .box,#wrap .card-bd .alert-bd,
+#wrap .card-bd .setting-row,#wrap .card-bd .tgrp,#wrap .card-bd .spine-cell{
+  background:#F5F6F8!important;background-image:none!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
+/* 7 对齐：统一内边距与间距 */
+#wrap .card{padding:14px!important}
+#wrap .card-header{padding:0 0 10px!important;border:0!important;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#wrap .card-bd{padding:0!important;display:flex;flex-direction:column;gap:10px}
+#wrap .cat>.card-bd{gap:10px}
+/* 4 标题大一号 */
+#wrap .card .card-title{font-size:15px!important;font-weight:700!important;line-height:1.3!important;color:#1C2029!important}
+#wrap .card .card-bd,#wrap .card .card-bd *{font-size:13px}
+#wrap .cat .card .card-title,#wrap .tgrp .card .card-title{font-size:13.5px!important;color:#565E6D!important}
+#wrap .cat .card .card-bd,#wrap .cat .card .card-bd *{font-size:12.5px}
+#wrap .card .card-subtitle,#wrap .card .card-sub,#wrap .dim{font-size:11px!important;color:#98A1B0!important}
+/* 2 无表格无线条 */
+#wrap #wrap .card table,#wrap #wrap .card table th,#wrap #wrap .card table td,
+#wrap #wrap .card .kv,#wrap #wrap .card .kv>span,#wrap .card table tr{border:0!important;border-bottom:0!important;border-top:0!important;box-shadow:none!important}
+#wrap #wrap .card table th{background:transparent!important;color:#98A1B0!important;font-weight:500!important}
+#wrap #wrap .card table tbody tr:nth-child(odd) td{background:#FFFFFF!important}
+#wrap #wrap .card table tbody tr:nth-child(even) td{background:#F5F6F8!important}
+#wrap .card table{border-collapse:separate!important;border-spacing:0!important}
+/* 8+9 药丸按钮：白底，按下深橙；开关关白开橙 */
+#wrap button,#wrap .hbtn,#wrap .pill{border-radius:999px!important;background:#FFFFFF!important;background-image:none!important;
+  border:1px solid #E9EDF2!important;box-shadow:none!important;color:#1C2029!important;font-weight:650!important}
+#wrap button:active,#wrap .hbtn:active{background:var(--deep)!important;border-color:var(--deep)!important;color:#fff!important}
+#wrap .hbtn.on,#wrap button.on,#wrap button.primary{background:var(--deep)!important;border-color:var(--deep)!important;color:#fff!important}
+#wrap #bLong{background:var(--deep)!important;border-color:var(--deep)!important;color:#fff!important}
+#wrap #bShort{background:#fff!important;color:#1C2029!important}
+#wrap #bExit,#wrap #bSkip{background:#fff!important}
+#wrap #tfSeg{background:#FFFFFF!important;border:1px solid #E9EDF2!important;border-radius:999px!important;padding:3px!important;box-shadow:none!important}
+#wrap #tfSeg button{border-radius:999px!important;background:transparent!important;border:0!important}
+#wrap #tfSeg::after{border-radius:999px!important;background:var(--deep)!important;box-shadow:none!important}
+#wrap #tfSeg button.on{color:#fff!important}
+#wrap .toggle{border-radius:999px!important;background:#FFFFFF!important;border:1px solid #E4E8EE!important}
+#wrap .toggle::after{background:#DDE3EA!important}
+#wrap .toggle.on{background:var(--deep)!important;border-color:var(--deep)!important}
+#wrap .toggle.on::after{background:#fff!important}
+/* 底栏按钮保持透明、药丸选中 */
+#wrap #tabBar button{background:transparent!important;border:0!important;border-radius:999px!important}
+#wrap #tabBar button.on{background:#F5F6F8!important;color:#1C2029!important}
+#wrap #tabBar button.on svg{stroke:var(--deep)!important}
+/* 10 状态卡与状态通知单独处理：状态卡左边橙色标记，通知保留语义底色 */
+#wrap #cardBox{border:1px solid #E9EDF2!important;border-radius:10px!important}
+#wrap .card-badge.solid{background:rgba(217,114,31,.12)!important;color:#B9642A!important;border:1px solid rgba(217,114,31,.26)!important;border-radius:999px!important}
+#wrap #sigStrip{background:rgba(201,151,0,.08)!important;border:1px solid rgba(201,151,0,.22)!important;border-radius:10px!important;color:#8A6A00!important}
+#wrap #sigStrip.go{background:rgba(18,128,92,.08)!important;border-color:rgba(18,128,92,.22)!important;color:#12805C!important}
+#wrap .card.cat>.card-header .card-title{font-size:15px!important}
+</style>
 </body>
 </html>
