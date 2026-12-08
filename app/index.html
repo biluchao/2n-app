@@ -7703,7 +7703,7 @@ function drawLive(){
       if(atrV>0&&GEO&&GEO.hi>GEO.lo){
         const vwid=(typeof window!=='undefined'&&window.innerWidth)?window.innerWidth:390;
         const pix=vwid>=900?40:26,sub=Math.round(pix*0.42);
-        const yy=T+(S.priceChip?(pix+sub+26):16);
+        const yy=T+ph-6;   // v238 量程标注贴底，不压价格
         ctx.font='10px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif';
         ctx.fillStyle='rgba(96,102,112,.92)';ctx.textAlign='left';
         ctx.fillText('屏 '+((GEO.hi-GEO.lo)/atrV).toFixed(1)+' ATR',L+5,yy);
@@ -7720,8 +7720,17 @@ function drawLive(){
       const baseY=T+pix+4;
       ctx.save();ctx.textAlign='left';ctx.textBaseline='alphabetic';
       ctx.shadowColor='rgba(255,255,255,.96)';ctx.shadowBlur=9;
+      const ptxt=PX(lb.c);
       ctx.font='700 '+pix+'px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif';
-      ctx.fillStyle='#0b0e13';ctx.fillText(PX(lb.c),L+3,baseY);
+      const ptw=ctx.measureText(ptxt).width;
+      ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=.9;ctx.fillStyle='#fff';
+      ctx.beginPath();const prx=L+1,pry=T+2,prw=ptw+12,prh=pix+18,prr=8;
+      ctx.moveTo(prx+prr,pry);ctx.lineTo(prx+prw-prr,pry);ctx.quadraticCurveTo(prx+prw,pry,prx+prw,pry+prr);
+      ctx.lineTo(prx+prw,pry+prh-prr);ctx.quadraticCurveTo(prx+prw,pry+prh,prx+prw-prr,pry+prh);
+      ctx.lineTo(prx+prr,pry+prh);ctx.quadraticCurveTo(prx,pry+ph+prr,prx,pry+prh-prr);
+      ctx.lineTo(prx,pry+prr);ctx.quadraticCurveTo(prx,pry,prx+prr,pry);ctx.closePath();ctx.fill();ctx.restore();
+      ctx.shadowColor='rgba(255,255,255,.96)';ctx.shadowBlur=9;
+      ctx.fillStyle='#0b0e13';ctx.fillText(ptxt,L+3,baseY);
       if(chg!=null){
         ctx.font='650 '+sub+'px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif';
         ctx.fillStyle=chg>=0?'#067647':'#B42318';
@@ -7868,7 +7877,7 @@ function drawCore(){
   }catch(e){window.__drawErr=String((e&&e.message)||e);} }
 
   // 机会区
-  if(S.opp){
+  if(false&&S.opp){   // v238 机会区不再铺满高条纹
     for(let i=0;i<n;i++){
       const gi=off+i,v=belief(gi);
       const near=v.dNear<=0.5,brk=v.cross&&v.impulse&&v.dNear<=2.0;
@@ -7892,10 +7901,8 @@ function drawCore(){
 
   // 网格
   // v236 网格改为灰白交错横带（不画横竖线）
-  {const gy=[];for(let g=0;g<=4;g++) gy.push(YS(lo+(hi-lo)*g/4));
-   ctx.fillStyle='#F5F7FA';
-   for(let g=0;g<4;g+=2){const y1=gy[g],y2=gy[g+1];ctx.fillRect(L,Math.min(y1,y2),w-L-R,Math.abs(y2-y1));}
-   ctx.fillStyle='#6b7280';ctx.font=F(11);ctx.lineWidth=1;ctx.textAlign='right';}
+  // v238 网格：彻底去条纹，只留右侧刻度文字
+  {ctx.fillStyle='#6b7280';ctx.font=F(11);ctx.lineWidth=1;ctx.textAlign='right';}
   try{if(typeof MAP!=='undefined')MAP.draw(ctx,{L:L,w:w,R:R,T:T,ph:ph,x:x,y:y,F:F,off:off,n:n});}catch(e){}
 
   ctx.textAlign='left';
@@ -7913,14 +7920,16 @@ function drawCore(){
       ctx.strokeStyle='rgba('+rgb+','+sy.a+')';ctx.lineWidth=sy.w;
       ctx.beginPath();ctx.moveTo(L,Math.round(yv)+0.5);ctx.lineTo(w-R,Math.round(yv)+0.5);ctx.stroke();
       ctx.font=F(11);ctx.fillStyle='rgba('+rgb+','+Math.min(1,sy.a+0.22)+')';
-      ctx.fillText(nm+PX(z.p)+' '+z.dist_atr.toFixed(2)+'ATR 热'+Number(z.heat).toFixed(0)+(n?' · '+n+'触':''),L+2,yy-3);
+      // v238 标签贴线右端、简短，避免压住 K 线与现价
+      const lb2=nm.replace('有效','')+PX(z.p)+' · '+z.dist_atr.toFixed(2)+'ATR';
+      ctx.save();ctx.shadowColor='rgba(255,255,255,.98)';ctx.shadowBlur=7;
+      ctx.textAlign='left';ctx.fillText(lb2,L+4,yv-4);ctx.restore();ctx.textAlign='left';
     };
     hb(sz.sup,'22,163,74','有效支撑 ');
     hb(sz.res,'220,38,38','有效压力 ');
     if(!sz.sup||!sz.res){                 // 该侧没有有效区就不画线，只留一句「无」，绝不退回贴脸块
       ctx.font=F(11);ctx.fillStyle='rgba(107,114,128,.9)';
-      if(!sz.sup) ctx.fillText('有效支撑 无',L+2,T+cvTopPad(12));
-      if(!sz.res) ctx.fillText('有效压力 无',L+2,T+cvTopPad(12)+(sz.sup?14:28));
+      /* v238 缺侧不再写「无」，避免与价格轴刻度重叠 */
     }
     const al=(p,rgb,txt,n)=>{
       const yv=y(p);if(yv<T||yv>T+ph) return;
@@ -17108,6 +17117,61 @@ body,#wrap *{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragin
 #wrap #sigStrip{background:rgba(201,151,0,.08)!important;border:1px solid rgba(201,151,0,.22)!important;border-radius:10px!important;color:#8A6A00!important}
 #wrap #sigStrip.go{background:rgba(18,128,92,.08)!important;border-color:rgba(18,128,92,.22)!important;color:#12805C!important}
 #wrap .card.cat>.card-header .card-title{font-size:15px!important}
+</style>
+<style id="v238">
+/* v238 极简：卡片纯白、卡内无任何底色/线条；大背景浅灰；只留字体与按钮 */
+:root{--deep:#C2570E;--deepgreen:#0B6B36;--deepgray:#3B4048}
+html,body,#wrap{background:#F2F4F7!important}
+body #wrap .card.card,body #wrap .card.cat,body #wrap .tgrp .card.card,body #wrap section.card.card{
+  background:#FFFFFF!important;background-image:none!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
+/* 卡内所有容器：透明、无边框、无分隔线、无阴影 */
+body #wrap .card.card div,body #wrap .card.card span,body #wrap .card.card section,body #wrap .card.card li,body #wrap .card.card ul,
+body #wrap .card.card p,body #wrap .card.card table,body #wrap .card.card thead,body #wrap .card.card tbody,body #wrap .card.card tr,
+body #wrap .card.card th,body #wrap .card.card td,body #wrap .card.card b,body #wrap .card.card i,body #wrap .card.card em,
+body #wrap .card.card article,body #wrap .card.card header,body #wrap .card.card footer,body #wrap .card.card pre,body #wrap .card.card code{
+  background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;outline:0!important}
+/* 表格：只剩文字，无格子无线 */
+body #wrap .card.card table{border-collapse:collapse!important;border-spacing:0!important}
+body #wrap .card.card th{color:#98A1B0!important;font-weight:500!important}
+body #wrap .card.card td,body #wrap .card.card th{padding:7px 4px!important}
+/* 按钮：药丸，白底，按下/选中深橙 */
+body #wrap .card.card button{background:#FFFFFF!important;background-image:none!important;border:1px solid #E9EDF2!important;
+  box-shadow:none!important;color:#1C2029!important;font-weight:650!important;border-radius:999px!important}
+body #wrap .card.card button:active,body #wrap .card.card button.on{background:var(--deep)!important;border-color:var(--deep)!important;color:#fff!important}
+body #wrap .card.card button *{background:transparent!important;border:0!important;border-radius:999px!important}
+/* 交易四键 */
+body #wrap #bShort{background:var(--deep)!important;border-color:var(--deep)!important;color:#fff!important}
+body #wrap #bLong{background:var(--deepgreen)!important;border-color:var(--deepgreen)!important;color:#fff!important}
+body #wrap #bExit{background:#FFFFFF!important;border:1px solid #E9EDF2!important;color:#1C2029!important}
+body #wrap #bSkip{background:var(--deepgray)!important;border-color:var(--deepgray)!important;color:#fff!important}
+/* 周期选择与开关 */
+body #wrap #tfSeg{background:#FFFFFF!important;border:1px solid #E9EDF2!important;border-radius:999px!important}
+body #wrap #tfSeg button{background:transparent!important;border:0!important}
+body #wrap #tfSeg button.on{background:transparent!important;color:#fff!important}
+body #wrap #tfSeg::after{background:var(--deep)!important;border-radius:999px!important}
+body #wrap .toggle{background:#FFFFFF!important;border:1px solid #E4E8EE!important;border-radius:999px!important}
+body #wrap .toggle::after{background:#DDE3EA!important}
+body #wrap .toggle.on{background:var(--deep)!important;border-color:var(--deep)!important}
+body #wrap .toggle.on::after{background:#fff!important}
+/* 底栏 */
+body #wrap #tabBar button{background:transparent!important;border:0!important}
+body #wrap #tabBar button.on{background:#FCEFE5!important;color:#1C2029!important}
+body #wrap #tabBar button.on svg{stroke:var(--deep)!important}
+/* 图表画布保持白色 */
+body #wrap .cvWrap,body #wrap #cv{background:#fff!important}
+/* 状态条只留文字 */
+body #wrap #sigStrip,body #wrap .sig,body #wrap .sig.go{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important}
+/* 图表底排六键收紧，不挤坏 */
+body #wrap #drawer{gap:4px!important;padding:10px 2px 2px!important;overflow-x:auto!important;flex-wrap:nowrap!important}
+body #wrap #drawer{gap:3px!important}
+body #wrap #drawer button{flex:none!important;height:30px!important;padding:5px 6px!important;font-size:10px!important;font-weight:600!important;gap:2px!important}
+</style>
+<style id="v238b">
+/* v238 图表工具条：六键一行装下，不做换行/裁切 */
+#wrap #drawer{gap:4px!important;padding:10px 2px 2px!important;overflow-x:auto!important;flex-wrap:nowrap!important}
+#wrap #drawer button{flex:none!important;height:32px!important;padding:6px 7px!important;font-size:10.5px!important;
+  font-weight:600!important;white-space:nowrap!important;gap:3px!important}
+#wrap #drawer button .lb{white-space:nowrap!important}
 </style>
 </body>
 </html>
