@@ -4061,6 +4061,7 @@ html body .tabpane{width:100%!important;max-width:none!important}
 <div id="main4" class="main4"></div>
   </div>
   <div class="tabpane" id="tabAchieve" data-tab="achieve">
+<div class="sec-hd">成长</div>
 <section class="card" id="achCard" data-card-ic="medal">
       <div class="card-header">
         <div>
@@ -4109,7 +4110,9 @@ html body .tabpane{width:100%!important;max-width:none!important}
         <div class="spine-p2" id="spineP2">—</div>
       </div>
     </section>
-    <section class="card" id="alertCard" data-card-ic="bell">
+
+<div class="sec-hd">提醒</div>
+<section class="card" id="alertCard" data-card-ic="bell">
       <div class="card-header">
         <div>
           <div class="card-title">提醒 <span class="card-badge" id="alertBadge">—</span></div>
@@ -4137,8 +4140,22 @@ html body .tabpane{width:100%!important;max-width:none!important}
 </div>
 <div id="achToast"></div>
   <div class="tabpane" id="tabReview" data-tab="review">
-
-
+<div class="sec-hd">复盘总览</div>
+<section class="card" id="wkCard" data-card-ic="calendar">
+      <div class="card-header">
+        <div>
+          <div class="card-title">周报 · 近 7 天</div>
+          <div class="card-subtitle">你的动作 + 系统样本对照 + 提醒</div>
+        </div>
+        <div class="ops"><button id="wkRun">重算</button></div>
+      </div>
+      <div class="card-bd" id="wkBd">
+        <div class="wk-metrics" id="wkMetrics">—</div>
+        <div class="wk-why" id="wkWhy"></div>
+        <div class="wk-tips" id="wkTips">—</div>
+        <div class="lrn-note">按数据最后一根回推 7 天；样本对照用学习卡同一批自动采样（窗口见下），只做行为复盘。</div>
+      </div>
+    </section>
 <section class="card" id="ordCard" data-card-ic="list">
       <div class="card-header">
         <div>
@@ -4165,15 +4182,8 @@ html body .tabpane{width:100%!important;max-width:none!important}
         <div id="skipStat" class="skip-stat"></div>
       </div>
     </section>
-<section class="card" id="exrCard" data-card-ic="chartdown">
-      <div class="card-header">
-        <div>
-          <div class="card-title">出场规则统计</div>
-          <div class="card-subtitle">按平仓原因分组 · 只看已平仓样本；不足 30 笔只记录、不下结论</div>
-        </div>
-      </div>
-      <div class="card-bd" id="exrBody">—</div>
-    </section>
+
+<div class="sec-hd">改判与结构</div>
 <section class="card" id="jrevCard" data-card-ic="edit">
       <div class="card-header">
         <div>
@@ -4194,7 +4204,6 @@ html body .tabpane{width:100%!important;max-width:none!important}
       </div>
       <div class="card-bd"><div id="lvList" class="lv-list">—</div></div>
     </section>
-
 <section class="card" id="scanRecCard" data-card-ic="scan">
       <div class="card-header">
         <div>
@@ -4208,21 +4217,15 @@ html body .tabpane{width:100%!important;max-width:none!important}
       </div>
     </section>
 
-
-<section class="card" id="wkCard" data-card-ic="calendar">
+<div class="sec-hd">导出与验证</div>
+<section class="card" id="exrCard" data-card-ic="chartdown">
       <div class="card-header">
         <div>
-          <div class="card-title">周报 · 近 7 天</div>
-          <div class="card-subtitle">你的动作 + 系统样本对照 + 提醒</div>
+          <div class="card-title">出场规则统计</div>
+          <div class="card-subtitle">按平仓原因分组 · 只看已平仓样本；不足 30 笔只记录、不下结论</div>
         </div>
-        <div class="ops"><button id="wkRun">重算</button></div>
       </div>
-      <div class="card-bd" id="wkBd">
-        <div class="wk-metrics" id="wkMetrics">—</div>
-        <div class="wk-why" id="wkWhy"></div>
-        <div class="wk-tips" id="wkTips">—</div>
-        <div class="lrn-note">按数据最后一根回推 7 天；样本对照用学习卡同一批自动采样（窗口见下），只做行为复盘。</div>
-      </div>
+      <div class="card-bd" id="exrBody">—</div>
     </section>
 <section class="card" id="btCard" data-card-ic="flask">
       <div class="card-header">
@@ -4264,6 +4267,7 @@ html body .tabpane{width:100%!important;max-width:none!important}
       </div>
     </section>
 
+<div class="sec-hd">其他</div>
 <section class="card collapsed" id="discCard" data-card-ic="shield">
       <div class="card-header" id="discHead">
         <div>
@@ -4276,7 +4280,6 @@ html body .tabpane{width:100%!important;max-width:none!important}
         <div class="ops"><button id="discSync" data-ic="refresh" type="button">刷新</button><span class="dim">8 项门槛、planCalc 原样不动；执行器只在下单开关打开时拦</span></div>
       </div>
     </section>
-
 <section class="card collapsed" id="reconCard" data-card-ic="scale">
       <div class="card-header" id="reconHead">
         <div>
@@ -4292,10 +4295,9 @@ html body .tabpane{width:100%!important;max-width:none!important}
         <div id="reconOut" class="dim" style="font-size:10px;line-height:1.5"></div>
       </div>
     </section>
-
 </div>
   <div class="tabpane" id="tabLearn" data-tab="learn">
-
+<div class="sec-hd">学习与证据</div>
 <section class="card" id="habitCard" data-card-ic="spark">
       <div class="card-header">
         <div>
@@ -4337,8 +4339,6 @@ html body .tabpane{width:100%!important;max-width:none!important}
         <div class="lrn-note" id="lrnNote"></div>
       </div>
     </section>
-
-
 <section class="card" id="attr2Card" data-card-ic="pie">
       <div class="card-header">
         <div>
@@ -4353,6 +4353,8 @@ html body .tabpane{width:100%!important;max-width:none!important}
         <div class="lrn-note" id="attr2Note">口径：样本 = 规则回测里真正进过场的单；前 70% 训练、后 30% 测试；门槛建议只在测试段期望 &gt;0.05R、样本 ≥15、DSR ≥0.90（按试 8 档校正）时标「可用」。采纳后按行情用各自门槛，默认关闭，随时可全部还原。</div>
       </div>
     </section>
+
+<div class="sec-hd">模型与研究</div>
 <section class="card" id="supCard" data-card-ic="brain">
       <div class="card-header">
         <div>
@@ -4427,6 +4429,8 @@ html body .tabpane{width:100%!important;max-width:none!important}
       </div></details>
       </div>
     </section>
+
+<div class="sec-hd">自动化</div>
 <section class="card" id="pipeCard" data-card-ic="flow">
       <div class="card-header">
         <div>
@@ -4457,7 +4461,7 @@ html body .tabpane{width:100%!important;max-width:none!important}
         <div class="lrn-note">接口地址 / 模型 / API Key 在「工具 → AI 接口配置」里填；AI 输出只作参考，不自动下单。</div>
       </div>
     </section>
-  </div>
+</div>
   <div class="tabpane" id="tabTools" data-tab="tools">
 <details class="tgrp" open><summary>基础 · 视图与通知</summary>
     <section class="card" id="baseCard" data-card-ic="gear">
@@ -16949,6 +16953,77 @@ html,body,#wrap,#wrap *{font-family:-apple-system,BlinkMacSystemFont,"PingFang S
 #wrap .card .srow:nth-child(even){background:#0E1217!important}
 #wrap .card .srow:nth-child(even) .lbl,#wrap .card .srow:nth-child(even) .val{color:#fff!important}
 #wrap .card .kv .k,#wrap .card .m4k,#wrap .card .st3-k,#wrap .card .st3-d,#wrap .card .dim{color:#0E1217!important}
+</style>
+<style id="v234">
+.sec-hd{display:flex;align-items:center;gap:10px;margin:16px 4px 8px;font-size:11px;font-weight:700;
+  letter-spacing:.10em;color:#9AA3B2;font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}
+.sec-hd::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(28,32,41,.10),rgba(28,32,41,0))}
+.tabpane>.sec-hd:first-of-type{margin-top:4px}
+</style>
+<style id="v235">
+/* v235 扁平终稿：浅灰底、白卡、倒角方块、滑块分段、灰白隔行、重要度色阶 */
+:root{
+  --bg:#F2F4F7;--surface:#FFFFFF;--soft:#F6F7F9;--ink:#1C2029;--ink2:#565E6D;--mut:#98A1B0;
+  --line:#E7EBF1;--accent:#E58A3C;
+  --imp-red:#D92D20;--imp-orange:#E58A3C;--imp-yellow:#C99700;--imp-blue:#2F7CF6;--imp-green:#12805C;
+  --up:#12805C;--dn:#D92D20;
+}
+html,body{background:var(--bg)!important}
+#wrap{background:var(--bg)!important}
+body,#wrap *{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Helvetica Neue",Arial,sans-serif!important}
+/* 白卡 · 扁平无拟物 */
+#wrap .card,#wrap .card.dark,#wrap section.card{
+  background:#FFFFFF!important;background-image:none!important;border:1px solid var(--line)!important;
+  border-radius:18px!important;box-shadow:none!important}
+#wrap .card .card-hd,#wrap .card .card-header{background:transparent!important;border-bottom:1px solid var(--line)!important}
+/* 数据区：浅灰白交替（不是黑） */
+#wrap #wrap .card table tbody tr td{background:#FFFFFF!important;color:var(--ink2)!important;border-bottom:1px solid var(--line)!important}
+#wrap #wrap .card table tbody tr:nth-child(even) td{background:var(--soft)!important;color:var(--ink2)!important}
+#wrap #wrap .card table tbody tr:nth-child(even) td *{color:inherit!important}
+#wrap #wrap .card table th{background:var(--soft)!important;color:var(--mut)!important;border-bottom:1px solid var(--line)!important}
+#wrap #wrap .card .kv>span{background:#FFFFFF!important}
+#wrap #wrap .card .kv>span:nth-child(4n+3),#wrap #wrap .card .kv>span:nth-child(4n+4){background:var(--soft)!important}
+#wrap #wrap .card .kv>span:nth-child(4n+3) .k,#wrap #wrap .card .kv>span:nth-child(4n+3) .v,
+#wrap #wrap .card .kv>span:nth-child(4n+4) .k,#wrap #wrap .card .kv>span:nth-child(4n+4) .v{color:var(--ink2)!important}
+#wrap #wrap .card .m4:nth-child(even),#wrap #wrap .card .st3-cell:nth-child(even){background:var(--soft)!important}
+#wrap #wrap .card .m4:nth-child(odd),#wrap #wrap .card .st3-cell:nth-child(odd){background:#FFFFFF!important}
+#wrap #wrap .card .srow:nth-child(even){background:var(--soft)!important}
+#wrap #wrap .card .srow:nth-child(odd){background:#FFFFFF!important}
+/* 按钮：倒角方块（白）；按下/选中橙 */
+#wrap button,#wrap .hbtn,#wrap .pill{
+  background:#FFFFFF!important;background-image:none!important;border:1px solid var(--line)!important;
+  border-radius:12px!important;box-shadow:none!important;color:var(--ink)!important;font-weight:650!important;
+  transition:background .18s ease,border-color .18s ease,color .18s ease}
+#wrap button:active,#wrap .hbtn:active{background:#F1F4F8!important;transform:none!important}
+#wrap .hbtn.on,#wrap button.on{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+#wrap #bLong{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+#wrap #bShort{background:#fff!important;color:var(--ink)!important}
+#wrap #bExit{background:#fff!important;color:var(--imp-orange)!important}
+#wrap #bSkip{background:#fff!important;color:var(--imp-yellow)!important}
+/* 周期：滑块式倒角长方块（白轨 + 橙滑块） */
+#wrap #tfSeg{position:relative!important;display:flex!important;align-items:center!important;
+  background:#EFF2F6!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:3px!important;box-shadow:none!important;overflow:visible}
+#wrap #tfSeg button{flex:1 1 0!important;height:28px!important;min-width:40px!important;padding:0 10px!important;
+  background:transparent!important;border:0!important;border-radius:9px!important;color:var(--ink2)!important;
+  font-size:11.5px!important;font-weight:650!important;position:relative;z-index:1;transition:color .2s ease}
+#wrap #tfSeg button.on{background:transparent!important;color:#fff!important;border:0!important}
+#wrap #tfSeg::after{content:'';position:absolute;top:3px;left:3px;width:calc(25% - 6px);height:calc(100% - 6px);
+  border-radius:9px;background:var(--accent);transition:transform .24s cubic-bezier(.3,1.25,.6,1);z-index:0;pointer-events:none}
+#wrap #tfSeg:has(button:nth-child(2).on)::after{transform:translateX(100%)}
+#wrap #tfSeg:has(button:nth-child(3).on)::after{transform:translateX(200%)}
+#wrap #tfSeg:has(button:nth-child(4).on)::after{transform:translateX(300%)}
+/* 底栏：扁平白条 + 橙色选中 */
+#wrap #tabBar{background:#FFFFFF!important;border-top:1px solid var(--line)!important;box-shadow:none!important}
+#wrap #tabBar button{background:transparent!important;border:0!important;color:var(--mut)!important}
+#wrap #tabBar button.on{background:transparent!important;color:var(--ink)!important}
+#wrap #tabBar button.on svg{stroke:var(--accent)!important}
+/* 重要度色阶：红 > 橙 > 黄 > 蓝 > 绿 */
+#wrap .card-badge.solid{background:rgba(229,138,60,.12)!important;color:#B9642A!important;border:1px solid rgba(229,138,60,.28)!important}
+#wrap .sig-strip.wait{background:rgba(201,151,0,.08)!important;color:#8A6A00!important;border-color:rgba(201,151,0,.24)!important}
+#wrap .sig-strip.go{background:rgba(18,128,92,.08)!important;color:var(--imp-green)!important;border-color:rgba(18,128,92,.24)!important}
+#wrap .up,#wrap .good,#wrap .st4-seg.up{color:var(--imp-green)!important}
+#wrap .down,#wrap .bad,#wrap .st4-seg.dn{color:var(--imp-red)!important}
+#wrap #sigStrip b{color:inherit!important}
 </style>
 </body>
 </html>
