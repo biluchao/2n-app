@@ -18,7 +18,7 @@
   --fs-body:12.5px;--fs-sm:12px;--fs-title:14px;
   --fs-hero:22px;--fs-num:18px;
   /* 图表高度跟视口高度走（t14 放大）：390×844→330px，2160×3840→900px 封顶 */
-  --chartH:clamp(400px,54.4vh,1200px);
+  --chartH:clamp(300px,40.8vh,900px);
   --card-shadow:0 1px 2px rgba(16,24,40,.06),0 10px 30px -18px rgba(16,24,40,.45);
   --gap:8px;
 }
@@ -360,7 +360,7 @@ td:first-child,th:first-child{text-align:left}
   #note{height:56px}
 }
 /* ≥1024：图表托底 */
-@media (min-width:1024px){ canvas{height:max(448px,var(--chartH))} }
+@media (min-width:1024px){ canvas{height:max(336px,var(--chartH))} }
 /* 手机竖屏 4K：CSS 视口约 1080×1920（DPR2 → 物理 2160×3840），单独一档放大，别用桌面 4K 的标定 */
 @media (min-width:900px) and (max-width:1500px) and (orientation:portrait){
   :root{--fs-body:14.5px;--fs-sm:13.5px;--fs-title:17px;--fs-hero:30px;--fs-num:22px;--r:20px;--gap:10px}
@@ -1380,7 +1380,7 @@ input::placeholder,textarea::placeholder{color:#9A9AA3}
   .exit-cap{font-size:12px}
   .ep-row{font-size:13px;padding:5px 0}
   #cvInfo{font-size:13px}
-  :root{--chartH:min(800px,49.6vh)}
+  :root{--chartH:min(600px,37.2vh)}
 }
 /* ============================================================
    v17：整体字号收小一号；动作键与卡片同款（无阴影）
@@ -7500,7 +7500,7 @@ function draw(force){
   try{
     if(cv&&!ctx){try{ctx=cv.getContext('2d');}catch(e){}}
     if(cv&&cv.clientWidth>0&&cv.clientHeight<=0){
-      try{cv.style.setProperty('height',Math.round(Math.min(448,Math.max(256,(window.innerHeight||700)*0.384)))+'px','important');}catch(e){}
+      try{cv.style.setProperty('height',Math.round(Math.min(336,Math.max(192,(window.innerHeight||700)*0.288)))+'px','important');}catch(e){}
     }
     if(!cv||!cv.clientWidth){drawSoon();return;}
     const {w,h}=dpr();
@@ -7571,7 +7571,7 @@ function drawFallback(){
       const yy=y(Math.max(b.o,b.c)),hh=Math.max(1,Math.abs(y(b.o)-y(b.c)));
       ctx.fillRect(x(i)-bw/2,yy,bw,hh);
     }
-    ctx.fillStyle='rgba(220,38,38,.8)';ctx.font='10px sans-serif';ctx.textAlign='left';
+    ctx.fillStyle='rgba(220,38,38,.8)';ctx.font='10px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif';ctx.textAlign='left';
     ctx.fillText('图表用简化模式显示（渲染异常已记录）',L+4,T+12);
   }catch(e){}
 }
@@ -7842,7 +7842,7 @@ function drawCore(){
   }catch(e){window.__drawErr=String((e&&e.message)||e);draw._degraded=1;draw._staticFail=1;}
   /* v141 均线自检：可见窗口真的有缺就直接写在图上，不用猜 */
   try{const mv=maMissingInView();
-    if(mv>0){ctx.font='10px sans-serif';ctx.fillStyle='rgba(220,38,38,.95)';ctx.textAlign='left';
+    if(mv>0){ctx.font='10px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif';ctx.fillStyle='rgba(220,38,38,.95)';ctx.textAlign='left';
       ctx.fillText('均线缺 '+mv+'/'+view().bars.length+' 根',L+4,T+12);}
   }catch(e){}
   // 细线统一 1px + 半像素对齐（K 线/均线/网格/水平参考线都走这两个取整），避免高 DPR 下发虚
@@ -16914,5 +16914,41 @@ try{document.addEventListener('visibilitychange',function(){if(!document.hidden)
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>
+<style id="v226">
+/* v226：卡片全白 · 数据黑白间隔 · 全局苹方 · 图表 3/5 */
+html,body,#wrap,#wrap *{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Helvetica Neue",Arial,sans-serif!important}
+#wrap .card,#wrap .card.dark,#wrap section.card{background:#fff!important;background-image:none!important;
+  border:1px solid #E7E9EE!important;box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 24px -18px rgba(16,24,40,.16)!important}
+#wrap .card-bd .st3-cell,#wrap .card-bd .st4-phase,#wrap .card-bd .m4,#wrap .card-bd .spine-cell,
+#wrap .card-bd .setting-row,#wrap .card-bd .box,#wrap .card-bd .alert-bd,#wrap .card-bd .ach-hero,
+#wrap .card-bd .ach-progress,#wrap .card-bd .tgrp,#wrap .card-bd .ex2-sec,#wrap .card-bd .list-fold,
+#wrap .card-bd .lrn-metrics,#wrap .card-bd .lrn-regcap,#wrap .card-bd .lrn-models,#wrap .card-bd .src-row,
+#wrap .card-bd .st3-meta .st3-chip{background:#fff!important;background-image:none!important;
+  border:1px solid #E7E9EE!important;box-shadow:none!important}
+/* 表格：白/黑 隔行 */
+#wrap .card table{border-collapse:separate!important;border-spacing:0!important}
+#wrap .card table th{background:#fff!important;color:#0E1217!important;font-weight:600!important;border-bottom:1px solid #0E1217!important}
+#wrap .card table tbody tr td{background:#fff!important;color:#0E1217!important;border-bottom:1px solid #E7E9EE!important}
+#wrap .card table tbody tr:nth-child(even) td{background:#0E1217!important;color:#fff!important;border-bottom:0!important}
+#wrap .card table tbody tr:nth-child(even) td *{color:#fff!important}
+/* 键值表：成对白/黑 */
+#wrap .card .kv{background:#fff!important;border:1px solid #E7E9EE!important}
+#wrap .card .kv>span{background:#fff!important;color:#0E1217!important;border-bottom:0!important}
+#wrap .card .kv>span:nth-child(4n+3),#wrap .card .kv>span:nth-child(4n+4){background:#0E1217!important}
+#wrap .card .kv>span:nth-child(4n+3) .k,#wrap .card .kv>span:nth-child(4n+3) .v,
+#wrap .card .kv>span:nth-child(4n+4) .k,#wrap .card .kv>span:nth-child(4n+4) .v{color:#fff!important}
+/* 概览 2×2 / 势位形险 / 状态行：黑白间隔 */
+#wrap .card .m4:nth-child(odd){background:#fff!important}
+#wrap .card .m4:nth-child(even){background:#0E1217!important}
+#wrap .card .m4:nth-child(even) .m4k,#wrap .card .m4:nth-child(even) .m4v{color:#fff!important}
+#wrap .card .st3-cell:nth-child(odd),#wrap .card .st4-phase:nth-child(odd){background:#fff!important}
+#wrap .card .st3-cell:nth-child(even),#wrap .card .st4-phase:nth-child(even){background:#0E1217!important}
+#wrap .card .st3-cell:nth-child(even) .st3-k,#wrap .card .st3-cell:nth-child(even) .st3-m,
+#wrap .card .st3-cell:nth-child(even) .st3-d,#wrap .card .st4-phase:nth-child(even) *{color:#fff!important}
+#wrap .card .srow:nth-child(odd){background:#fff!important}
+#wrap .card .srow:nth-child(even){background:#0E1217!important}
+#wrap .card .srow:nth-child(even) .lbl,#wrap .card .srow:nth-child(even) .val{color:#fff!important}
+#wrap .card .kv .k,#wrap .card .m4k,#wrap .card .st3-k,#wrap .card .st3-d,#wrap .card .dim{color:#0E1217!important}
+</style>
 </body>
 </html>
