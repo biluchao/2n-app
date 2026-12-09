@@ -17911,7 +17911,7 @@ body .card.cat>*:not(.card-header),body .card.card>*:not(.card-header){border:0!
     try{
       // v288 反转：按模块合并成「一块」——.card-bd 整体浅灰白，子元素不再各自成块
       document.querySelectorAll('.card-bd').forEach(function(el){
-        el.style.setProperty('background','#FFFFFF','important');
+        el.style.setProperty('background','#F5F6F8','important');
         el.style.setProperty('border-radius','10px','important');
         el.style.setProperty('padding','10px','important');
         el.style.setProperty('border','0','important');
@@ -17987,6 +17987,26 @@ body .card-bd>*,body #wrap .card-bd>*{background:transparent!important;padding:0
 /* 块内浅灰一律只在行条纹上，不铺整块 */
 body .ach-hero,body .ach-progress,body .ach-ladder,body .ach-cats{background:transparent!important}
 body .card.cat,body .card.card{background:#FFFFFF!important}
+</style>
+<style id="v292">
+/* v292 工具/看盘：卡片去边界线（白底无框），内容收进一张内嵌浅灰小块，块内内容一个整体 */
+body .card,body .card.card,body .card.cat,body #wrap .card.card,body #wrap .card.cat,
+body #cardBox,body #sigCard{background:#FFFFFF!important;border:0!important;box-shadow:none!important;padding:10px 0 0!important;margin:0 0 12px!important}
+body .card>.card-header,body .card.cat>.card-header{border-bottom:0!important;padding:0 10px 8px!important;margin:0!important}
+/* 内容 = 一张内嵌浅灰小块（留出白框） */
+body .card-bd,body #wrap .card-bd,body #cardBox>.card-bd,body #sigCard>.card-bd{
+  background:#F5F6F8!important;border:0!important;border-radius:10px!important;padding:10px!important;
+  margin:0 10px 10px!important;gap:6px!important}
+body .card-bd>*,body #wrap .card-bd>*{background:transparent!important;padding:0!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;margin:0 0 6px!important}
+body .card-bd>*:last-child{margin-bottom:0!important}
+/* 块内不再分条：数据行只靠细分隔，不铺灰白块 */
+body .card table tbody tr:nth-child(odd) td,body .card table tbody tr:nth-child(even) td{
+  background:transparent!important;border-bottom:1px solid rgba(28,32,41,.07)!important}
+body .drow:nth-child(odd),body .drow:nth-child(even),body .lrow:nth-child(odd),body .lrow:nth-child(even),
+body .wk-row:nth-child(odd),body .wk-row:nth-child(even){background:transparent!important;border-radius:0!important}
+body #wrap .card .m4,body #wrap .card .st3-cell,body #wrap .card .srow,body #wrap .card .kv>span{
+  background:transparent!important;border:0!important;border-radius:0!important}
 </style>
 </body>
 </html>
