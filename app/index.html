@@ -17968,5 +17968,16 @@ body .toggle.on,body .setting-row .toggle.on,#setToggles .toggle.on{background:#
 body .toggle.on::after{background:#FFFFFF!important}
 body #tfSeg::after{background:#E2661A!important}
 </style>
+<style id="v290">
+/* v290 卡名后的小标（订单「空仓」、主链/提醒/改判/记录等）：去掉灰色底，只留文字 */
+body .card-badge{background:transparent!important;background-image:none!important;border:0!important;
+  box-shadow:none!important;padding:0!important;margin-left:6px!important;border-radius:0!important;
+  color:#565E6D!important;font-weight:600!important}
+/* 状态卡的等级标是语义色块，保留实心，但不用灰 */
+body .card-badge.solid{background:#1C2029!important;color:#FFFFFF!important;padding:3px 10px!important;
+  border-radius:999px!important;margin-left:8px!important}
+/* 其他残留的浅灰小底（未武装/待处理类 chip）一并透明 */
+body .card-title .chip,body .card-title .tag{background:transparent!important;border:0!important;padding:0!important}
+</style>
 </body>
 </html>
