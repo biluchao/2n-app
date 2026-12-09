@@ -17435,5 +17435,14 @@ body #wrap #card{padding:0 0 0!important}
 body #wrap #card .st3-hero{margin:0 0 3px!important}
 body #wrap #card .st3-grid{row-gap:3px!important;margin:0 0 3px!important}
 </style>
+<style id="v250">
+/* v250 信号卡改用状态卡样式：白底、无边界线；图表高度再拉高 30% */
+body #wrap #sigCard{background:#FFFFFF!important;border:0!important;border-radius:10px!important;
+  padding:12px 12px 10px!important;box-shadow:none!important}
+:root{--chartH:clamp(292px,39.8vh,878px)!important}
+body #wrap #cv{height:var(--chartH)!important}
+@media (min-width:1024px){body #wrap #cv{height:max(328px,var(--chartH))!important}}
+@media (max-width:900px) and (orientation:portrait){:root{--chartH:min(585px,36.3vh)!important}}
+</style>
 </body>
 </html>
