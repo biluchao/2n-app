@@ -18026,5 +18026,35 @@ body .card table tbody tr:nth-child(even) td{background:#F5F6F8!important}
 body .drow:nth-child(odd),body .lrow:nth-child(odd),body .wk-row:nth-child(odd){background:#FFFFFF!important}
 body .drow:nth-child(even),body .lrow:nth-child(even),body .wk-row:nth-child(even){background:#F5F6F8!important;border-radius:6px!important}
 </style>
+<style id="v294">
+/* v294 看盘四段主线做成卡片（10px 倒角）；状态卡那套格式推广到其它 Tab；数据一律灰白交替 */
+body #main4.main4{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:10px 0 6px!important}
+@media(min-width:560px){body #main4.main4{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+body #main4 .m4{display:flex!important;flex-direction:column!important;gap:2px!important;align-items:flex-start!important;
+  text-align:left!important;min-height:56px!important;padding:10px!important;background:#F5F6F8!important;border:0!important;
+  border-radius:10px!important;box-shadow:none!important;box-sizing:border-box!important}
+body #main4 .m4k{font-size:10px!important;font-weight:700!important;letter-spacing:.08em!important;color:#565E6D!important}
+body #main4 .m4v{font-size:11.5px!important;font-weight:650!important;color:#1C2029!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}
+/* 状态卡格式推广到全部 Tab：白卡无框，内容白底，里面再分浅灰小卡 */
+body .card,body .card.card,body .card.cat,body .card .card,body .card .card.card,
+body #cardBox,body #sigCard{background:#FFFFFF!important;border:0!important;box-shadow:none!important}
+body .card-bd,body .card .card-bd,body .card-bd.cat-bd{background:#FFFFFF!important;border:0!important;
+  border-radius:0!important;padding:0!important;margin:0!important}
+body .card-bd>div,body .card-bd>section,body .card-bd>ul,body .card-bd>p{background:transparent!important;border:0!important;box-shadow:none!important}
+/* 卡内小卡统一 10px 浅灰白 */
+body .card .box,body .card .setting-row,body .card .srow,body .card .wk-cell,body .card .kv>span,
+body .card .m4,body .card .st3-cell,body .card .st3-hero,body .card .st3-meta,body .card .st4-phase,
+body .card .ach-hero,body .card .ach-progress,body .card .ach-ladder,body .card .ach-cats{
+  background:#F5F6F8!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
+/* 数据页：一律灰白交替，不出现黑白交替 */
+body .card table tbody tr:nth-child(odd) td,body .card table tbody tr:nth-child(odd) th{background:#FFFFFF!important;color:#1C2029!important}
+body .card table tbody tr:nth-child(even) td,body .card table tbody tr:nth-child(even) th{background:#F5F6F8!important;color:#1C2029!important}
+body .card table tbody tr td,body .card table tbody tr td *{color:#1C2029!important}
+body .card .drow:nth-child(odd),body .card .lrow:nth-child(odd),body .card .wk-row:nth-child(odd){background:#FFFFFF!important}
+body .card .drow:nth-child(even),body .card .lrow:nth-child(even),body .card .wk-row:nth-child(even){background:#F5F6F8!important}
+body .card .srow:nth-child(odd){background:#FFFFFF!important}
+body .card .srow:nth-child(even){background:#F5F6F8!important}
+</style>
 </body>
 </html>
