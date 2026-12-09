@@ -17850,5 +17850,15 @@ body .card-bd>div,body .card-bd>section,body .card-bd>ul,body .card-bd>p{
 body .ach-hero,body .ach-progress,body .ach-ladder,body .ach-cats{background:#FAFAFB!important;border:0!important;
   border-radius:10px!important;padding:10px!important}
 </style>
+<style id="v281">
+/* v281 关键修正：v273 的边界线加到了所有 .card，导致内层卡也有线；这里按同权重后置去线 */
+body #wrap .card .card,body #wrap .card .card-bd,body #wrap .card-bd .card,
+body #wrap .card .card .card{border:0!important;border-top:0!important;border-bottom:0!important;box-shadow:none!important}
+/* 内容块独立浅灰白卡（无边框），并留出 8px 间隔 */
+body #wrap .card-bd{gap:8px!important;display:flex!important;flex-direction:column!important}
+body #wrap .card-bd>div,body #wrap .card-bd>section,body #wrap .card-bd>.ach-hero,
+body #wrap .card-bd>.ach-progress,body #wrap .card-bd>.ach-ladder,body #wrap .card-bd>.ach-cats{
+  background:#FAFAFB!important;border:0!important;border-radius:10px!important;padding:10px!important;box-sizing:border-box!important}
+</style>
 </body>
 </html>
