@@ -6088,8 +6088,8 @@ function drawWatch(){
       }
       if(blank){
         const t=Date.now();
-        if(!drawWatch._t||t-drawWatch._t>4000){
-          drawWatch._t=t;cvTip('图表没画出来 · '+drawDiag(true)+' · 点 ⟳ 重试');
+        if(false&&(!drawWatch._t||t-drawWatch._t>4000)){   // v241 不再弹“没画出来”诊断条
+          drawWatch._t=t;
         }
       }else if(failed&&PULL.lastErr){
         cvTip('取数失败：'+PULL.lastErr+' · 点右上 ⟳ 重试');
@@ -7672,7 +7672,7 @@ function drawLive(){
     const lb=bars[n-1];
     if(lb){const yv=Math.round(y(lb.c))+0.5;
       if(yv>=T&&yv<=T+ph){
-        ctx.strokeStyle='rgba(47,107,255,.55)';ctx.lineWidth=1;
+        ctx.strokeStyle='rgba(28,32,41,.42)';ctx.lineWidth=1;
         if(ctx.setLineDash)ctx.setLineDash([4,4]);
         ctx.beginPath();ctx.moveTo(L,yv);ctx.lineTo(w-R,yv);ctx.stroke();
         if(ctx.setLineDash)ctx.setLineDash([]);
@@ -7680,7 +7680,7 @@ function drawLive(){
         const txt=PX(lb.c),tw=ctx.measureText(txt).width;
         const capR=w-8,capX=Math.max(L+2,capR-tw-10);
         rrPath(capX,yv-8,tw+10,15,4);
-        ctx.fillStyle='rgba(47,107,255,.98)';ctx.fill();
+        ctx.fillStyle='#1C2029';ctx.fill();
         ctx.fillStyle='#fff';ctx.fillText(txt,capX+tw+5,yv+3.5);
       }}
     /* 右栏价格刻度：放在实时层，现价每动一次就重算避让位置，静态位图里不再存过时价签 */
@@ -7723,7 +7723,7 @@ function drawLive(){
       const ptxt=PX(lb.c);
       ctx.font='700 '+pix+'px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif';
       const ptw=ctx.measureText(ptxt).width;
-      ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=.9;ctx.fillStyle='#fff';
+      ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=.9;ctx.fillStyle='#F2F4F7';
       ctx.beginPath();const prx=L+1,pry=T+2,prw=ptw+12,prh=pix+18,prr=8;
       ctx.moveTo(prx+prr,pry);ctx.lineTo(prx+prw-prr,pry);ctx.quadraticCurveTo(prx+prw,pry,prx+prw,pry+prr);
       ctx.lineTo(prx+prw,pry+prh-prr);ctx.quadraticCurveTo(prx+prw,pry+prh,prx+prw-prr,pry+prh);
@@ -7733,7 +7733,7 @@ function drawLive(){
       ctx.fillStyle='#0b0e13';ctx.fillText(ptxt,L+3,baseY);
       if(chg!=null){
         ctx.font='650 '+sub+'px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif';
-        ctx.fillStyle=chg>=0?'#067647':'#B42318';
+        ctx.fillStyle='#5E6775';
         ctx.fillText((chg>=0?'+':'')+chg.toFixed(2)+'% · 24 小时',L+5,baseY+sub+4);
       }
       ctx.restore();
@@ -7805,6 +7805,7 @@ function drawCore(){
   if(!(w>0&&h>0)) return;
   if(!(S.width>0)) S.width=96;                                        // 窗口数没初始化时用默认 96 根
   ctx.clearRect(0,0,w,h);
+  try{ctx.fillStyle='#F2F4F7';ctx.fillRect(0,0,w,h);}catch(e){}
   const {bars,off,w:cnt}=view(),n=bars.length;if(!n) return;
   const L=6,R=AXR(),T=10,B=22,pw=w-L-R,ph=h-T-B;      // 右侧留出独立价格轴栏，标签不再压住 K 线
   const PL=scalePlan(); const lo=PL.lo,hi=PL.hi;      // 量程只算一次，sig 和绘制用同一结果
@@ -7910,6 +7911,7 @@ function drawCore(){
   // 支撑/压力线（常显，默认开）：热区最近区间画半透明横带 + 价格/距离标签；再叠他手标的 mtzone（实线，标签带「标注」）
   if(S.srline){
     const sz=srZone(DATA.bars,selI);           // 有效区：按选中的 K 检测（0.5–5ATR 内最热，不取贴脸块）
+    const yNow=y((bars[bars.length-1]||{}).c);
     const lineSty=n=>{const k=Math.min(1,Math.max(0,(Number(n)||0)/5));return {a:+(0.2+0.52*k).toFixed(2),f:+(0.03+0.1*k).toFixed(2),w:+(0.8+0.55*k).toFixed(2)};};
     const hb=(z,rgb,nm)=>{
       if(!z) return;
@@ -7922,8 +7924,14 @@ function drawCore(){
       ctx.font=F(11);ctx.fillStyle='rgba('+rgb+','+Math.min(1,sy.a+0.22)+')';
       // v238 标签贴线右端、简短，避免压住 K 线与现价
       const lb2=nm.replace('有效','')+PX(z.p)+' · '+z.dist_atr.toFixed(2)+'ATR';
-      ctx.save();ctx.shadowColor='rgba(255,255,255,.98)';ctx.shadowBlur=7;
-      ctx.textAlign='left';ctx.fillText(lb2,L+4,yv-4);ctx.restore();ctx.textAlign='left';
+      if(!S.priceChip||Math.abs(yv-yNow)>34){        // 现价附近只留线，不叠字
+        ctx.save();ctx.textAlign='left';
+        const lw2=ctx.measureText(lb2).width;
+        const ly=(yv<T+48)?(yv+15):(yv-4);
+        ctx.fillStyle='rgba(242,244,247,.94)';ctx.fillRect(L+2,ly-13,lw2+8,16);
+        ctx.fillStyle='#3B4048';ctx.fillText(lb2,L+4,ly);
+        ctx.restore();ctx.textAlign='left';
+      }
     };
     hb(sz.sup,'22,163,74','有效支撑 ');
     hb(sz.res,'220,38,38','有效压力 ');
@@ -7936,7 +7944,13 @@ function drawCore(){
       const sy=lineSty(n);
       ctx.strokeStyle='rgba('+rgb+','+sy.a+')';ctx.lineWidth=sy.w;
       ctx.beginPath();ctx.moveTo(L,Math.round(yv)+0.5);ctx.lineTo(w-R,Math.round(yv)+0.5);ctx.stroke();
-      ctx.font=F(11);ctx.fillStyle='rgba('+rgb+','+Math.min(1,sy.a+0.22)+')';ctx.fillText(txt+(n?' · '+n+'触':''),L+2,yv-3);
+      if(!S.priceChip||yv>T+72){                    // 现价字块区不叠标签
+        ctx.font=F(11);ctx.fillStyle='#3B4048';
+        const lbt=txt+(n?' · '+n+'触':'');
+        const lwt=ctx.measureText(lbt).width;
+        ctx.fillStyle='rgba(242,244,247,.94)';ctx.fillRect(L+2,yv-16,lwt+8,15);
+        ctx.fillStyle='#3B4048';ctx.fillText(lbt,L+4,yv-3);
+      }
     };
     for(const z of zoneCur()){
       const kz=DATA.bars.findIndex(x=>x.t===z.t);
@@ -8065,7 +8079,7 @@ function drawCore(){
   if(!RC.staticPass){const lb=bars[bars.length-1];
    if(lb){const yv=YS(lb.c);
      if(yv>=T&&yv<=T+ph){
-       ctx.strokeStyle='rgba(47,107,255,.55)';ctx.lineWidth=1;
+       ctx.strokeStyle='rgba(28,32,41,.42)';ctx.lineWidth=1;
        if(ctx.setLineDash)ctx.setLineDash([4,4]);
        ctx.beginPath();ctx.moveTo(L,yv);ctx.lineTo(w-R,yv);ctx.stroke();
        if(ctx.setLineDash)ctx.setLineDash([]);
@@ -8073,7 +8087,7 @@ function drawCore(){
        const txt=PX(lb.c),tw=ctx.measureText(txt).width;
        const capR=w-8, capX=Math.max(L+2,capR-tw-10);
        rrPath(capX,yv-8,tw+10,15,4);
-       ctx.fillStyle='rgba(47,107,255,.98)';ctx.fill();
+       ctx.fillStyle='#1C2029';ctx.fill();
        ctx.fillStyle='#fff';ctx.fillText(txt,capX+tw+5,yv+3.5);
      }}}
   ctx.textAlign='left';
@@ -8092,7 +8106,7 @@ function drawCore(){
     ctx.fillStyle='#0b0e13';ctx.fillText(PX(lb.c),L+3,baseY);
     if(chg!=null){
       ctx.font='650 '+sub+'px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif';
-      ctx.fillStyle=chg>=0?'#067647':'#B42318';
+      ctx.fillStyle='#5E6775';
       ctx.fillText((chg>=0?'+':'')+chg.toFixed(2)+'% · 24 小时',L+5,baseY+sub+4);
     }
     ctx.restore();
@@ -17172,6 +17186,167 @@ body #wrap #drawer button{flex:none!important;height:30px!important;padding:5px 
 #wrap #drawer button{flex:none!important;height:32px!important;padding:6px 7px!important;font-size:10.5px!important;
   font-weight:600!important;white-space:nowrap!important;gap:3px!important}
 #wrap #drawer button .lb{white-space:nowrap!important}
+</style>
+<style id="v239">
+/* v239 去卡片：所有卡片容器变成透明版块，只留文字与按钮 */
+html,body,#wrap{background:#F2F4F7!important}
+body #wrap .card.card,body #wrap .card.cat,body #wrap section.card.card,body #wrap .tgrp .card.card,
+body #wrap .card-bd,body #wrap .cat>.card-bd{
+  background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;padding:0!important;margin:0 0 20px!important}
+body #wrap .card.card .card-header,body #wrap .cat>.card-header{
+  padding:0 0 8px!important;border:0!important;background:transparent!important}
+body #wrap .card.card .card-title,body #wrap .cat>.card-header .card-title{
+  font-size:15px!important;font-weight:700!important;color:#1C2029!important;padding:0!important}
+/* 去掉标题前的小色条/图标块底色 */
+body #wrap .card.card .card-title::before,body #wrap .card.card .card-title::after,
+body #wrap .cat>.card-header .card-title::before,body #wrap .cat>.card-header .card-title::after{
+  display:none!important;content:none!important;background:transparent!important;border:0!important}
+/* 卡内的“伪卡片”也全部摊平 */
+body #wrap .card.card .wk-metrics,body #wrap .card.card .wk-cell,body #wrap .card.card .m4,
+body #wrap .card.card .st3-cell,body #wrap .card.card .spine-cell,body #wrap .card.card .kv,
+body #wrap .card.card .box,body #wrap .card.card .alert-bd,body #wrap .card.card .setting-row,
+body #wrap .card.card .tgrp,body #wrap .card.card .ops,body #wrap .card.card .row,body #wrap .card.card .r2{
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+/* 图表：画布透明，落回页面浅灰 */
+body #wrap .cvWrap{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+body #wrap #cv{background:transparent!important;border-radius:0!important}
+/* 模块间用留白分隔，不放任何线条 */
+body #wrap .card.card *{border-color:transparent!important}
+</style>
+<style id="v240">
+/* v240 图表改为屏幕边界：满屏宽 + 高度为原来的 3/4 */
+:root{--chartH:clamp(225px,30.6vh,675px)!important}
+html,body{overflow-x:hidden!important}
+#chartCard,body #wrap #chartCard{
+  width:100vw!important;max-width:100vw!important;
+  margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;
+  padding:6px 10px 4px!important;box-sizing:border-box!important}
+body #wrap #chartCard .cvWrap,body #wrap #chartCard #cv{width:100%!important;max-width:100%!important;display:block!important}
+body #wrap #cv{height:var(--chartH)!important}
+@media (min-width:1024px){body #wrap #cv{height:max(252px,var(--chartH))!important}}
+@media (max-width:900px) and (orientation:portrait){:root{--chartH:min(450px,27.9vh)!important}}
+/* 图表下方工具条也贴屏边，不再有卡片内缩 */
+body #wrap #drawer{padding-left:2px!important;padding-right:2px!important}
+/* 图表头贴边 */
+body #wrap #chartCard .card-header{padding-left:2px!important;padding-right:2px!important}
+</style>
+<style id="v241">
+/* v241 周期药丸重做：不做滑动拇指，选中项本身就是橙色药丸 */
+body #wrap #chartCard .ops{display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  flex-wrap:wrap!important;gap:6px!important;row-gap:6px!important;min-width:0!important}
+body #wrap #tfSeg{position:static!important;display:inline-flex!important;align-items:center!important;gap:0!important;
+  padding:3px!important;background:#FFFFFF!important;border:1px solid #E9EDF2!important;border-radius:999px!important;
+  box-shadow:none!important;overflow:visible!important}
+body #wrap #tfSeg::after{display:none!important;content:none!important;background:transparent!important;border:0!important}
+body #wrap #tfSeg button{position:static!important;flex:0 0 auto!important;min-width:44px!important;height:30px!important;
+  padding:0 10px!important;margin:0!important;background:transparent!important;border:0!important;border-radius:999px!important;
+  color:#1C2029!important;font-size:12.5px!important;font-weight:650!important;line-height:30px!important;transform:none!important}
+body #wrap #tfSeg button.on{background:#C2570E!important;color:#FFFFFF!important}
+body #wrap #tfSeg button:active{background:#C2570E!important;color:#fff!important}
+/* 图表顶部工具排与标题排对齐，避免换行错位 */
+body #wrap #chartCard>.card-header{flex-wrap:wrap!important;row-gap:8px!important}
+body #wrap #chartCard .cvTip,body #wrap #cvTip{pointer-events:none!important}
+</style>
+<style id="v242">
+/* v242 ①文字只用黑/灰两级 ②状态卡重排 ③图表贴屏 ④修 ⟳ 压刻度 */
+html,body,#wrap{background:#F2F4F7!important}
+body #wrap #chartCard{padding:4px 0 2px!important}
+body #wrap #chartCard .card-header,body #wrap #chartCard .cvWrap{width:100%!important;padding-left:10px!important;padding-right:10px!important;box-sizing:border-box!important}
+body #wrap #cvReload{top:auto!important;bottom:34px!important;right:10px!important;width:30px!important;height:30px!important;opacity:.7!important}
+/* —— 全局文字：黑 / 灰 —— */
+body #wrap .card.card *{color:#1C2029!important}
+body #wrap .card.card .card-subtitle,body #wrap .card.card .card-sub,body #wrap .card.card .dim,
+body #wrap .card.card .upd,body #wrap .card.card .lbl,body #wrap .card.card .cap,body #wrap .card.card .unit,
+body #wrap .card.card .hint,body #wrap .card.card .note,body #wrap .card.card .meta,body #wrap .card.card .muted,
+body #wrap .card.card .sub,body #wrap .card.card .desc,body #wrap .card.card .tip,body #wrap .card.card .faint,
+body #wrap .card.card small,body #wrap .card.card table th{color:#98A1B0!important}
+body #wrap .card.card button,body #wrap .card.card button *{color:#1C2029!important}
+body #wrap .card.card button.on,body #wrap .card.card button.on *,
+body #wrap .card.card button:active,body #wrap .card.card button:active *{color:#FFFFFF!important}
+body #wrap #bLong,body #wrap #bLong *,body #wrap #bShort,body #wrap #bShort *,body #wrap #bSkip,body #wrap #bSkip *{color:#FFFFFF!important}
+body #wrap #bExit,body #wrap #bExit *{color:#1C2029!important}
+body #wrap #tabBar button{color:#98A1B0!important}
+body #wrap #tabBar button.on{color:#1C2029!important}
+/* —— 状态卡重排：顶部一行（动作｜核对），下面 2×2 四格，再一行行情，最后波段 —— */
+body #wrap #cardBox .card-badge.solid{background:transparent!important;border:0!important;color:#98A1B0!important;padding:0!important;font-size:12px!important;font-weight:600!important}
+body #wrap #cardBox .card-header{padding:0 0 6px!important}
+body #wrap #card{padding:0!important}
+body #wrap #card .st3-hero{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:14px!important;margin:0 0 16px!important}
+body #wrap #card .st3-wrap{min-width:0!important}
+body #wrap #card .st3-top{display:flex!important;align-items:baseline!important;gap:8px!important;margin:0!important}
+body #wrap #card .st3-tag{font-size:11px!important;color:#98A1B0!important;font-weight:600!important;letter-spacing:.02em!important}
+body #wrap #card .st3-top b{font-size:18px!important;font-weight:760!important;color:#1C2029!important;line-height:1.1!important}
+body #wrap #card .st3-lead{max-width:58%!important;text-align:right!important;font-size:11px!important;line-height:1.55!important;color:#98A1B0!important}
+body #wrap #card .st3-grid{display:grid!important;grid-template-columns:1fr 1fr!important;column-gap:20px!important;row-gap:18px!important;margin:0 0 16px!important}
+body #wrap #card .st3-grid .st3-cell{padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+body #wrap #card .st3-k{font-size:11px!important;color:#98A1B0!important;font-weight:600!important;margin:0 0 3px!important}
+body #wrap #card .st3-m{font-size:14px!important;font-weight:700!important;color:#1C2029!important;line-height:1.28!important;margin:0!important}
+body #wrap #card .st3-d{font-size:11px!important;color:#98A1B0!important;line-height:1.45!important;margin:3px 0 0!important}
+body #wrap #card .st3-meta{display:flex!important;flex-wrap:wrap!important;gap:6px 16px!important;font-size:11px!important;color:#98A1B0!important;margin:0 0 12px!important;padding:0!important}
+body #wrap #card .st3-chip{color:#1C2029!important;font-weight:650!important}
+body #wrap #card .st4-phase{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:6px 10px!important;
+  margin:0 0 10px!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important}
+body #wrap #card .st4-k{font-size:11px!important;color:#98A1B0!important;background:transparent!important;padding:0!important;border-radius:0!important;font-weight:600!important}
+body #wrap #card .st4-seg{font-size:12px!important;color:#1C2029!important;font-weight:650!important;background:transparent!important;padding:0!important}
+body #wrap #card .st4-d,body #wrap #card .st4-h{font-size:11px!important;color:#98A1B0!important;line-height:1.5!important}
+body #wrap #card details summary{color:#98A1B0!important;font-size:11.5px!important;background:transparent!important;border:0!important}
+body #wrap #card .drow,body #wrap #card .dgrid{background:transparent!important;border:0!important}
+body #wrap #card .dk{font-size:11px!important;color:#98A1B0!important}
+body #wrap #card .dv{font-size:12px!important;color:#1C2029!important}
+</style>
+<style id="v242b">
+/* 周期药丸：整条轨道包住四个键，不裁切 */
+body #wrap #tfSeg{flex:0 0 auto!important;width:auto!important;min-width:max-content!important;max-width:none!important;overflow:visible!important}
+body #wrap #tfSeg button{flex:0 0 auto!important;min-width:46px!important}
+</style>
+<style id="v242e">
+/* 信号内容：一张有边界线的卡；状态卡：不要边界线 */
+body #wrap #sigCard{background:#FFFFFF!important;border:1px solid #E4E8EE!important;border-radius:10px!important;
+  padding:10px 12px 12px!important;margin:0 0 14px!important;box-sizing:border-box!important}
+body #wrap #sigCard #sigStrip{background:transparent!important;border:0!important;padding:0 0 8px!important;margin:0!important}
+body #wrap #sigCard #sigGate{background:transparent!important;border:0!important;padding:0!important;margin:0!important}
+body #wrap #cardBox{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
+body #wrap #cardBox>.card-header{padding:0 0 8px!important;border:0!important}
+/* 状态卡：动作一行，核对说明独占一行左对齐 */
+body #wrap #card .st3-hero{display:block!important;margin:0 0 18px!important}
+body #wrap #card .st3-lead{max-width:100%!important;text-align:left!important;margin:8px 0 0!important;
+  font-size:11.5px!important;line-height:1.6!important;color:#98A1B0!important}
+</style>
+<script id="v242sig">
+(function(){try{
+  var st=document.getElementById('sigStrip'),gt=document.getElementById('sigGate');
+  if(!st||!gt||!st.parentNode)return;
+  if(document.getElementById('sigCard'))return;
+  var w=document.createElement('div');w.id='sigCard';w.className='sig-card';
+  st.parentNode.insertBefore(w,st);w.appendChild(st);w.appendChild(gt);
+}catch(e){}})();
+</script>
+<style id="v242f">
+/* 状态卡：内容整体下移一个字高；内部用浅灰小卡分块 */
+body #wrap #card{padding:18px 0 0!important}
+body #wrap #card .st3-hero{background:#F5F6F8!important;border-radius:10px!important;padding:12px 14px!important;margin:0 0 12px!important}
+body #wrap #card .st3-grid{column-gap:12px!important;row-gap:12px!important;margin:0 0 12px!important}
+body #wrap #card .st3-grid .st3-cell{background:#F5F6F8!important;border-radius:10px!important;padding:11px 13px!important}
+body #wrap #card .st3-meta{background:#F5F6F8!important;border-radius:10px!important;padding:10px 13px!important;margin:0 0 12px!important}
+body #wrap #card .st4-phase{background:#F5F6F8!important;border-radius:10px!important;padding:10px 13px!important;margin:0 0 12px!important}
+body #wrap #card details{background:transparent!important;padding:0!important}
+</style>
+<style id="v243">
+/* 周期药丸回到图表标题同一行（以前的位置），不换行、不占整行 */
+body #wrap #chartCard>.card-header{flex-wrap:nowrap!important;align-items:center!important;gap:8px!important}
+body #wrap #chartCard .ops{width:auto!important;flex:0 0 auto!important;flex-wrap:nowrap!important;justify-content:flex-end!important;margin-left:auto!important}
+body #wrap #tfSeg{flex:0 0 auto!important}
+body #wrap #tfSeg button{min-width:40px!important;padding:0 8px!important;font-size:12px!important}
+</style>
+<style id="v244">
+/* 状态卡：白底无边框（不要边界线），里面浅灰小卡才有对比 */
+body #wrap #cardBox{background:#FFFFFF!important;border:0!important;border-radius:10px!important;
+  padding:14px 14px 6px!important;margin:0 0 16px!important;box-shadow:none!important}
+body #wrap #cardBox>.card-header{padding:0 0 6px!important}
+body #wrap #card{padding:16px 0 0!important}
+body #wrap #card .st3-hero,body #wrap #card .st3-grid .st3-cell,
+body #wrap #card .st3-meta,body #wrap #card .st4-phase{background:#F1F3F6!important;border-radius:10px!important}
 </style>
 </body>
 </html>
