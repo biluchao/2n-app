@@ -17031,5 +17031,18 @@ body #chartCard canvas{border-radius:0!important;border:0!important}
 /* 其余卡片仍是白底，与页面同色，只靠内层区分 */
 body #wrap .card.card,body .card.cat,body .card.card{background:#FFFFFF!important}
 </style>
+<style id="v300">
+/* v300 只去掉「动作」这一块外围的卡片边界；状态大卡与其他卡片边界原样保留 */
+body #card .st3-wrap{background:transparent!important;border:0!important;box-shadow:none!important}
+body #card .st-act,body .card-bd .st-act,body #card .st3-hero{
+  border:0!important;border-top:0!important;border-bottom:0!important;
+  box-shadow:none!important;background:transparent!important;border-radius:0!important;
+  padding:6px 0 8px!important}
+/* 动作下面那块四要素网格：不画外框，只留四块浅色小块 */
+body #card .st3-grid{background:transparent!important;border:0!important;gap:6px!important;margin-top:6px!important}
+body #card .st3-cell{border:0!important;border-radius:8px!important;box-shadow:none!important;padding:8px 9px!important}
+</style>
+
+
 </body>
 </html>
