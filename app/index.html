@@ -17078,8 +17078,8 @@ body #tfSeg button.on{background:#E2661A!important;color:#FFFFFF!important;box-s
 if(!u||!h)return;if(u.parentNode!==h){h.appendChild(u);}}catch(e){}}
 mv();var n=0,t=setInterval(function(){mv();if(++n>40)clearInterval(t);},250);})();
 </script>
-<style id="v316">
-/* v316 图表真正以屏幕边界为界：宽度锁定视口宽（--blw），再用 translateX 归零到屏幕左沿 */
+<style id="v317">
+/* v317 图不再抖动（用 offsetLeft 量位置，避开 transform 反馈）+ 回测/数据按钮一行 + 成就灰块对齐状态卡 + 数据块灰白交替 */
 html,body{overflow-x:hidden!important}
 html{scrollbar-width:none!important;-ms-overflow-style:none!important}
 html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
@@ -17087,28 +17087,54 @@ body #chartCard{width:var(--blw,100vw)!important;min-width:var(--blw,100vw)!impo
   transform:translateX(var(--blx,0px))!important;margin-left:0!important;margin-right:0!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;background:#FFFFFF!important;padding:0!important}
 body #chartCard .card-header{padding-left:14px!important;padding-right:14px!important}
+
+/* —— 规则回测：按钮挤成一行，不再折成两排 —— */
+#btCard .card-header{flex-wrap:nowrap!important;align-items:flex-start!important}
+#btCard .ops{flex-wrap:nowrap!important;gap:4px!important;min-width:0!important;overflow:hidden}
+#btCard .ops select{flex:1 1 auto!important;min-width:0!important;max-width:88px!important;height:26px!important;
+  font-size:9.5px!important;padding:0 2px!important;text-overflow:ellipsis}
+#btCard .ops button{flex:none!important;height:26px!important;font-size:9.5px!important;padding:0 6px!important;white-space:nowrap}
+
+/* —— 数据：按钮一行 —— */
+#dataCard .card-header{flex-wrap:nowrap!important;align-items:flex-start!important}
+#dataCard .ops{display:flex!important;flex-wrap:nowrap!important;gap:3px!important;min-width:0!important;overflow-x:auto!important;scrollbar-width:none}
+#dataCard .ops::-webkit-scrollbar{display:none}
+#dataCard .ops>*{flex:none!important;height:26px!important;font-size:9.5px!important;padding:0 6px!important;white-space:nowrap!important;line-height:26px!important}
+
+/* —— 成就：灰块颜色与状态卡一致（状态卡 st3-cell = #F7F7F9） —— */
+#achCard :is(.ast,.ach-cat,.ach-goal,.ach-ladder>*){background:#F7F7F9!important;border-color:transparent!important}
+
+/* —— 数据：块灰白交替 —— */
+#dataCard .card-bd>:is(.pull-note,.qc-box,.sync-stat):nth-child(even){background:#FFFFFF!important}
+#dataCard .card-bd :is(.qc-l,.sp-row,.sv-row):nth-child(even){background:#FFFFFF!important}
+#tabTools #shareCard .card-bd :is(.sp-row):nth-child(even){background:#FFFFFF!important}
+
+/* 覆盖更早的 grid 三列规则：数据卡按钮强制回到单行 */
+#dataCard>.card-header{flex-wrap:wrap!important;align-items:center!important}
+#dataCard>.card-header>.ops{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  width:100%!important;gap:4px!important;margin-top:6px!important}
+#dataCard>.card-header>.ops>*{min-width:0!important;height:26px!important;font-size:9px!important;padding:0 4px!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:26px!important;
+  border-radius:6px!important;margin:0!important;text-align:center!important;
+  background:#F6F6F8!important;color:#2B2F36!important;border:0!important;box-shadow:none!important}
 </style>
-<script id="v316js">
+<script id="v317js">
 (function(){
- var applied=null,tries=0;
- function bleed(){try{
+ var curW='',curX='',tries=0;
+ function absLeft(el){var x=0,p=el;while(p){x+=(p.offsetLeft||0);p=p.offsetParent;}return x;}
+ function apply(){
    var c=document.getElementById('chartCard');if(!c)return false;
-   var vw=Math.round(document.documentElement.clientWidth||window.innerWidth||0);
-   if(!vw||!c.offsetWidth)return false;
-   var r=c.getBoundingClientRect();
-   var key=vw+'/'+Math.round(r.left);
-   if(key!==applied){
-     applied=key;
-     var de=document.documentElement.style;
-     de.setProperty('--blw',vw+'px');
-     de.setProperty('--blx',(-Math.round(r.left))+'px');
-     try{window.dispatchEvent(new Event('resize'));}catch(e){}
+   var vw=Math.round(document.documentElement.clientWidth||0);if(!vw)return false;
+   var left=absLeft(c), w=vw+'px', x=(-left)+'px';
+   if(w!==curW){curW=w;document.documentElement.style.setProperty('--blw',w);
+     try{window.dispatchEvent(new Event('resize'));}catch(e){}}
+   if(x!==curX){curX=x;document.documentElement.style.setProperty('--blx',x);
      if(typeof window.__bleedRedraw==='function'){try{window.__bleedRedraw();}catch(e){}}}
-   return true;}catch(e){return false;}}
- function tick(){bleed();if(++tries>40)clearInterval(iv);}
- var iv=setInterval(tick,200);tick();
- window.addEventListener('resize',function(){setTimeout(function(){tries=0;tick();},90);});
- window.addEventListener('orientationchange',function(){setTimeout(function(){tries=0;tick();},220);});
+   return true;}
+ function tick(){apply();if(++tries>20)clearInterval(iv);}
+ var iv=setInterval(tick,250);tick();
+ window.addEventListener('resize',function(){setTimeout(function(){tries=0;tick();},120);});
+ window.addEventListener('orientationchange',function(){setTimeout(function(){tries=0;tick();},300);});
 })();
 </script>
 <style id="v305">
