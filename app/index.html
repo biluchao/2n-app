@@ -17839,5 +17839,16 @@ body .ach-hero,body .ach-progress,body .ach-ladder,body .ach-cats,body .ach-prog
 body .ach-lv,body .ach-next,body .ach-progress-top{line-height:1.3!important}
 body .ach-bar,body .ach-jbar{margin-top:6px!important}
 </style>
+<style id="v280">
+/* v280 内层卡片取消边界线（成就面板不在 #wrap，用不带 #wrap 的规则），内容拆成独立浅灰白小块 */
+body .card,body .card .card,body .card-bd,body .card .card-bd{border:0!important;box-shadow:none!important}
+body .card.cat,body #wrap .card.card{border:1px solid rgba(28,32,41,.18)!important}
+/* 每个内容块 = 独立浅灰白卡片，无边框 */
+body .card-bd{gap:8px!important}
+body .card-bd>div,body .card-bd>section,body .card-bd>ul,body .card-bd>p{
+  background:#FAFAFB!important;border:0!important;border-radius:10px!important;padding:10px!important;box-sizing:border-box!important}
+body .ach-hero,body .ach-progress,body .ach-ladder,body .ach-cats{background:#FAFAFB!important;border:0!important;
+  border-radius:10px!important;padding:10px!important}
+</style>
 </body>
 </html>
