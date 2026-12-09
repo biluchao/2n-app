@@ -18103,5 +18103,13 @@ body .tabpane .card{padding:9px!important}
 body .tabpane .card .card-title{font-size:11.5px!important}
 body .tabpane .card .card-subtitle{font-size:9.5px!important}
 </style>
+<style id="v297">
+/* v297 修复：只有当前 tab 显示（网格），其余 tab 隐藏，内容各回各页 */
+body .tabpane{display:none!important}
+body .tabpane.active{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;align-items:start!important}
+@media(min-width:560px){body .tabpane.active{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+body .tabpane.active>*{min-width:0!important}
+</style>
 </body>
 </html>
