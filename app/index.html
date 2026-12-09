@@ -4230,7 +4230,7 @@ html body .tabpane{width:100%!important;max-width:none!important}
           <div class="card-title">规则回测</div>
           <div class="card-subtitle">逐根按规则执行（不含你的手动动作）· 结果与归因</div>
         </div>
-        <div class="ops"><select id="btWin" title="回测窗口（5m 根数）"><option value="1400">窗口 5天</option><option value="4000" selected>窗口 14天</option><option value="9000">窗口 31天</option></select><select id="btCostSel" title="回测成本口径"><option value="5,0.02" selected>成本 吃单5bp</option><option value="2,0.01">成本 挂单2bp</option><option value="0,0">成本 不计</option></select><button id="btRun" data-ic="play">跑回测</button><button id="btContribRun" data-ic="play">条件贡献</button><button id="btJsonl" data-ic="download">导出JSONL</button></div>
+        <div class="ops"><select id="btWin" title="回测窗口（5m 根数）"><option value="1400">5天</option><option value="4000" selected>14天</option><option value="9000">31天</option></select><select id="btCostSel" title="回测成本口径"><option value="5,0.02" selected>吃单5bp</option><option value="2,0.01">挂单2bp</option><option value="0,0">不计</option></select><button id="btRun" data-ic="play">跑回测</button><button id="btContribRun" data-ic="play">条件贡献</button><button id="btJsonl" data-ic="download">导出JSONL</button></div>
       </div>
       <div class="card-bd" id="btBd">
         <div class="bt-metrics" id="btMetrics">点「跑回测」：把当前窗口每根已收盘 K 线按 8 项 + 行情门槛执行一遍</div>
@@ -17168,7 +17168,7 @@ body #tfSeg button.on{background:#E2661A!important;color:#FFFFFF!important;box-s
 </style>
 <script id="v303js">
 (function(){function mv(){try{var u=document.getElementById('updAt');var h=document.querySelector('#chartCard .card-header');
-if(!u||!h)return;if(u.parentNode!==h){h.appendChild(u);}}catch(e){}}
+if(!u||!h)return;var p=u.parentNode;if(p!==h&&!(p&&p.id==='chUpdGrp')){h.appendChild(u);}}catch(e){}}
 mv();var n=0,t=setInterval(function(){mv();if(++n>40)clearInterval(t);},250);})();
 </script>
 <style id="v317">
@@ -17398,5 +17398,180 @@ body #chartCard .ops #tfSeg .tfSlide{top:0!important;bottom:0!important;height:2
     margin-left:6px!important;white-space:nowrap!important}
   html body #chartCard .card-header .pair-sub{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important}
 }
+</style><style id="v320">
+/* v320 按 ta 口径：图表交易对行合并 实时/周期，时钟精简居中；其它模块按钮回到原来位置 */
+html body #chartCard .pair-dot{display:none!important}
+html body #chartCard .card-header{flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;padding:6px 12px 2px!important}
+html body #chartCard .pair-lead{flex:none!important;min-width:0!important}
+html body #chartCard .card-header .pair-sub{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;align-items:baseline!important}
+html body #chartCard #updAt{position:static!important;left:auto!important;top:auto!important;transform:none!important;
+  opacity:1!important;animation:none!important;display:block!important;flex:1 1 auto!important;min-width:0!important;
+  text-align:center!important;white-space:nowrap!important;font-size:10px!important;margin:0 4px!important;color:#9AA0A8!important}
+html body #chartCard .ops{flex:none!important;flex-wrap:nowrap!important;gap:4px!important}
+html body #chartCard .ops #bLive{order:1!important}
+html body #chartCard .ops #tfSeg{order:2!important}
+html body #chartCard .ops .live-dot{order:3!important}
+html body #chartCard .ops #bNew{order:0!important}
+
+/* 非看盘页：按钮回到卡片标题右侧（撤销我之前加的「标题独占一行」） */
+@media (max-width:430px){
+  html body :is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-header{flex-wrap:nowrap!important;align-items:flex-start!important;gap:6px!important}
+  html body :is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-header>div:first-child{flex:1 1 auto!important;min-width:0!important}
+  html body :is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-header>.ops{margin-left:auto!important;width:auto!important;
+    justify-content:flex-end!important;flex-wrap:nowrap!important;gap:4px!important;overflow:visible!important}
+  html body :is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-header>.ops>*{flex:none!important;font-size:9px!important;height:26px!important;
+    padding:0 6px!important;line-height:26px!important;white-space:nowrap!important}
+  html body :is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-title{white-space:normal!important}
+  /* 回测/数据按已同意的「单行」保留：标题一行、控件整行 */
+  html body #btCard>.card-header{flex-wrap:wrap!important}
+  html body #btCard>.card-header>div:first-child{flex:1 1 100%!important}
+  html body #dataCard>.card-header{flex-wrap:wrap!important}
+  html body #dataCard>.card-header>div:first-child{flex:1 1 100%!important}
+}
+
+@media (max-width:430px){
+  html body #chartCard .ops #bLive .lb{display:none!important}
+  html body #chartCard .ops #bLive{width:26px!important;min-width:26px!important;padding:0!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important}
+  html body #chartCard #tfSeg button{min-width:22px!important;padding:0 3px!important;font-size:9px!important}
+  html body #chartCard #updAt{flex:0 0 auto!important;min-width:52px!important;font-size:9.5px!important;margin:0 2px!important}
+  html body #chartCard .pair-btn{padding:2px 6px!important;font-size:13px!important}
+  html body #chartCard .pair-base{font-size:13px!important}
+  html body #chartCard .ops{gap:3px!important}
+}
+
+html body #chartCard .card-header{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important}
+html body #chartCard .pair-lead{order:1!important;flex:0 1 auto!important;min-width:0!important;max-width:46%!important}
+html body #chartCard .pair-sub{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;flex-wrap:nowrap!important}
+html body #chartCard #updAt{order:2!important;flex:1 1 auto!important;text-align:center!important;overflow:hidden!important}
+html body #chartCard .card-header>.ops{order:3!important;flex:0 0 auto!important;width:auto!important;
+  justify-content:flex-end!important;flex-wrap:nowrap!important;gap:3px!important;overflow:visible!important}
+html body #chartCard .card-header>.dim{order:4!important}
+
+/* 交易对前的卡片图标去掉；时钟在手机上只留时分 */
+html body #chartCard>.card-header .card-title::before{display:none!important}
+
+/* 呼吸灯与更新时间放一起，按数据新鲜度红/黄/绿 */
+html body #chartCard .card-header #liveDot{order:2!important;flex:none!important;margin:0 2px 0 6px!important}
+html body #chartCard .card-header #updAt{order:3!important;flex:1 1 auto!important;margin-left:4px!important;margin-right:8px!important}
+html body #chartCard .ops{order:4!important}
+html body #chartCard #liveDot.ok{background:#12805C!important;box-shadow:0 0 0 3px rgba(18,128,92,.16)!important}
+html body #chartCard #liveDot.warn{background:#C99700!important;box-shadow:0 0 0 3px rgba(201,151,0,.18)!important}
+html body #chartCard #liveDot.err{background:#C2570E!important;box-shadow:0 0 0 3px rgba(194,87,14,.18)!important}
+html body #chartCard #liveDot.ok::after{background:rgba(18,128,92,.28)!important}
+html body #chartCard #liveDot.warn::after{background:rgba(201,151,0,.28)!important}
+html body #chartCard #liveDot.err::after{background:rgba(194,87,14,.28)!important}
+html body #chartCard .pair-sub{display:none!important}
+
+html body #chartCard .card-header .pair-sub{display:none!important}
+html body #chartCard .card-header #liveDot{width:8px!important;height:8px!important;border-radius:50%!important;
+  align-self:center!important;flex:none!important;margin:0 6px 0 8px!important}
+
+html body #chartCard .ch-updgrp{order:3!important;flex:1 1 auto!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;gap:6px!important;min-width:0!important;margin:0 4px!important}
+html body #chartCard .ch-updgrp #liveDot{margin:0!important}
+html body #chartCard .ch-updgrp #updAt{flex:0 0 auto!important;text-align:left!important;margin:0!important;
+  font-size:10px!important;min-width:0!important;overflow:visible!important}
+html body #chartCard>.card-header>.ops{order:4!important}
+
+html body #chartCard>.card-header{position:relative!important}
+html body #chartCard .ch-updgrp{position:absolute!important;left:50%!important;top:50%!important;
+  transform:translate(-50%,-50%)!important;flex:none!important;width:auto!important;max-width:none!important;
+  margin:0!important;justify-content:center!important;z-index:3!important;pointer-events:none!important}
+
+/* 按钮外观回原样（10.5px / 常规内距），只在放不下一行时做紧凑处理 */
+html body #btCard .ops select{height:30px!important;font-size:10.5px!important;padding:0 4px!important}
+html body #btCard .ops button{height:30px!important;font-size:10.5px!important;padding:0 8px!important;line-height:30px!important}
+html body #btCard .ops{gap:6px!important}
+html body #dataCard>.card-header>.ops>button,html body #dataCard>.card-header>.ops>a{
+  height:30px!important;font-size:10.5px!important;padding:0 6px!important;line-height:30px!important;
+  border-radius:8px!important;letter-spacing:0!important}
+html body #dataCard>.card-header>.ops>button svg,html body #dataCard>.card-header>.ops>a svg{width:13px!important;height:13px!important}
+html body :is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-header>.ops>*{
+  font-size:10.5px!important;height:auto!important;padding:4px 8px!important;line-height:1.2!important;white-space:nowrap!important}
+@media (max-width:430px){
+  html body #btCard .ops{gap:3px!important}
+  html body #btCard .ops select{width:74px!important;min-width:74px!important;max-width:74px!important;font-size:10px!important;height:28px!important;padding:0 2px!important}
+  html body #btCard .ops button{height:28px!important;font-size:10px!important;padding:0 5px!important;line-height:28px!important}
+  html body #dataCard>.card-header>.ops{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important}
+  html body #dataCard>.card-header>.ops>button,html body #dataCard>.card-header>.ops>a{
+    height:28px!important;font-size:9.5px!important;padding:0 2px!important;line-height:28px!important;letter-spacing:-.2px!important}
+  html body #dataCard>.card-header>.ops>button svg,html body #dataCard>.card-header>.ops>a svg{width:11px!important;height:11px!important}
+}
+</style>
+<script id="v320js">
+(function(){
+  function shortClock(el){
+    var t=(el.textContent||'');
+    var m=t.match(/(\d{1,2}:\d{2})(:\d{2})?/);
+    if(!m)return;
+    var narrow=(document.documentElement.clientWidth||999)<=430;
+    var want=narrow?m[1]:('更新于 '+m[1]);
+    if(t!==want)el.textContent=want;
+  }
+  function fresh(){
+    try{
+      var d=document.getElementById('liveDot');if(!d)return;
+      var B=(typeof DATA!=='undefined'&&DATA.bars)||[];
+      if(!B.length){d.className='live-dot err';return;}
+      var last=B[B.length-1],t=+last.t;if(!t){d.className='live-dot err';return;}
+      var tf=Math.max(1,+((typeof DATA!=='undefined'&&DATA.tfMin)||5));
+      var ageMin=(Date.now()-t)/60000;
+      var cls=ageMin<=tf*2?'ok':(ageMin<=tf*6?'warn':'err');
+      d.className='live-dot '+cls;
+    }catch(e){}
+  }
+  function place(){
+    try{
+      var h=document.querySelector('#chartCard .card-header');if(!h)return false;
+      var u=document.getElementById('updAt');if(!u)return false;
+      var ops=h.querySelector('.ops');
+      if(u.parentNode!==h&&ops){h.insertBefore(u,ops);}
+      var d=document.getElementById('liveDot');
+      var g=document.getElementById('chUpdGrp');
+      if(ops){
+        if(!g){g=document.createElement('div');g.id='chUpdGrp';g.className='ch-updgrp';h.insertBefore(g,ops);}
+        else if(g.parentNode!==h){h.insertBefore(g,ops);}
+        if(d&&d.parentNode!==g)g.appendChild(d);
+        if(u.parentNode!==g)g.appendChild(u);
+      }
+      shortClock(u);fresh();
+      if(!u.__mo){var mo=new MutationObserver(function(){shortClock(u)});
+        mo.observe(u,{childList:true,characterData:true,subtree:true});u.__mo=mo;}
+      return true;
+    }catch(e){return false;}
+  }
+  setInterval(place,800);place();
+  window.addEventListener('resize',place);
+  window.addEventListener('orientationchange',function(){setTimeout(place,200)});
+})();
+</script><style id="v321">
+/* v321 手机窄屏：回测/数据按钮保留原字号观感，只收紧内距，保证一行放得下 */
+@media (max-width:430px){
+  html body #btCard .ops{gap:2px!important;flex-wrap:nowrap!important;width:100%!important;margin-left:0!important}
+  html body #btCard .ops select{width:56px!important;min-width:56px!important;max-width:56px!important;
+    height:28px!important;font-size:9.5px!important;padding:0 1px!important;flex:none!important}
+  html body #btCard .ops button{height:28px!important;font-size:9.5px!important;line-height:28px!important;
+    padding:0 3px!important;flex:none!important;white-space:nowrap!important}
+  html body #btCard .ops button svg{width:11px!important;height:11px!important}
+  html body #dataCard>.card-header>.ops{gap:3px!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;width:100%!important}
+  html body #dataCard>.card-header>.ops>button,html body #dataCard>.card-header>.ops>a{
+    height:28px!important;font-size:9px!important;line-height:28px!important;padding:0 1px!important;
+    letter-spacing:-.3px!important;border-radius:8px!important;min-width:0!important}
+  html body #dataCard>.card-header>.ops>button svg,html body #dataCard>.card-header>.ops>a svg{width:10px!important;height:10px!important}
+}
+  html body #btCard .ops select{width:70px!important;min-width:70px!important;max-width:70px!important;font-size:10px!important;padding:0 2px!important}
+  html body #btCard .ops button{font-size:9.5px!important;padding:0 2px!important}
+  html body #btCard .ops select{width:76px!important;min-width:76px!important;max-width:76px!important;font-size:10px!important;padding:0 2px!important}
+  html body #btCard .ops button{font-size:10px!important;padding:0 4px!important}
+  html body #btCard .ops button svg{display:none!important}
+  html body #btCard .ops button::before{display:none!important}
+
+/* 状态卡：改判回到标题右侧同一行 */
+html body #cardBox>.card-header{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:flex-start!important;gap:8px!important}
+html body #cardBox>.card-header>div:first-child{flex:1 1 auto!important;min-width:0!important}
+html body #cardBox>.card-header>.ops{margin-left:auto!important;flex:none!important;width:auto!important;
+  justify-content:flex-end!important;flex-wrap:nowrap!important}
 </style></body>
 </html>
