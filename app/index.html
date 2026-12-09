@@ -17621,5 +17621,110 @@ html body #wrap #row #bSkip{background:#0E1217!important;color:#FFFFFF!important
 html body #wrap #row #bShort *,html body #wrap #row #bLong *,html body #wrap #row #bSkip *{color:#FFFFFF!important;stroke:#FFFFFF!important}
 html body #wrap #row #bExit *{color:#1C2029!important;stroke:#1C2029!important}
 </style>
+<style id="v264">
+/* v264 图表标题：货币对与更新时间压成一行；隐藏冗长的周期/区间副标题 */
+body #wrap #chartCard .pair-lead{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important}
+body #wrap #chartCard .pair-head{display:flex!important;align-items:center!important;gap:6px!important;margin:0!important;min-width:0!important}
+body #wrap #chartCard .card-subtitle.pair-sub{display:flex!important;align-items:center!important;gap:4px!important;
+  margin:0!important;padding:0!important;min-width:0!important;white-space:nowrap!important}
+body #wrap #chartCard #chartSub{display:none!important}
+body #wrap #chartCard #updAt{font-size:13px!important;color:#1C2029!important;white-space:nowrap!important}
+body #wrap #chartCard #updAt:empty{display:none!important}
+body #wrap #chartCard #pxBadge:empty{display:none!important}
+</style>
+<style id="v265">
+body #wrap #chartCard #updInline{font-size:13px!important;color:#1C2029!important;white-space:nowrap!important}
+body #wrap #chartCard .pair-lead{align-items:center!important}
+</style>
+<script id="v264js">
+(function(){
+  function two(n){return (n<10?'0':'')+n;}
+  function paint(){
+    try{
+      var lead=document.querySelector('#chartCard .pair-lead');if(!lead)return;
+      var el=document.getElementById('updInline');
+      if(!el){el=document.createElement('span');el.id='updInline';lead.appendChild(el);}
+      var bars=(typeof DATA!=='undefined'&&DATA&&DATA.bars)?DATA.bars:null;
+      var b=bars&&bars.length?bars[bars.length-1]:null;
+      var hhmm='';
+      if(b&&b.t){var p=String(b.t).split(' ');hhmm=p[1]||p[0];}
+      if(!hhmm){var d=new Date();hhmm=two(d.getHours())+':'+two(d.getMinutes());}
+      el.textContent=' 更新 '+hhmm;
+    }catch(e){}
+  }
+  paint();
+  try{setInterval(paint,30000);}catch(e){}
+})();
+</script>
+<style id="v266">
+/* v266 更新时间紧跟货币对，同一行（禁止换行） */
+body #wrap #chartCard .pair-lead{display:flex!important;flex-direction:row!important;align-items:center!important;
+  flex-wrap:nowrap!important;gap:8px!important;min-width:0!important}
+body #wrap #chartCard .pair-head{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;gap:6px!important;margin:0!important}
+body #wrap #chartCard .card-subtitle.pair-sub{display:none!important}
+body #wrap #chartCard #updInline{display:inline-block!important;flex:0 0 auto!important;font-size:13px!important;color:#1C2029!important;white-space:nowrap!important}
+</style>
+<style id="v268">
+/* v268 图表标题一行三件套：货币对 · 更新时间 · 周期 */
+body #wrap #chartCard>.card-header{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important}
+body #wrap #chartCard .pair-lead{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;min-width:0!important}
+body #wrap #chartCard .pair-head{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;gap:6px!important}
+body #wrap #chartCard .card-subtitle.pair-sub{display:none!important}
+body #wrap #chartCard #updInPill{display:none!important}
+body #wrap #chartCard #updInline{display:inline-block!important;font-size:12.5px!important;color:#1C2029!important;
+  font-weight:500!important;white-space:nowrap!important;flex:0 0 auto!important}
+body #wrap #chartCard .ops{display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:4px!important;flex-wrap:nowrap!important;margin-left:auto!important}
+body #wrap #chartCard #bLive{display:none!important}
+body #wrap #chartCard #tfSeg button{min-width:38px!important;padding:0 7px!important;font-size:12px!important}
+body #wrap #chartCard .pair-btn,#wrap #chartCard .pair-btn *{font-size:15px!important}
+</style>
+<style id="v270">
+/* v270 修标题行溢出与遮挡：图表不再用 100vw 负边距（会左溢出 31px），改为内容宽 + 页面左右留白 0 */
+html body #wrap{padding-left:0!important;padding-right:0!important}
+body #wrap #chartCard{width:100%!important;max-width:100%!important;margin:0!important;
+  padding:6px 0 2px!important;box-sizing:border-box!important}
+body #wrap #chartCard>.card-header{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  justify-content:flex-start!important;gap:8px!important;padding:0 12px!important}
+body #wrap #chartCard .pair-lead{display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;overflow:visible!important}
+body #wrap #chartCard .pair-head{flex:0 0 auto!important}
+body #wrap #chartCard #updInline{display:inline-block!important;flex:0 0 auto!important;font-size:12px!important;
+  color:#1C2029!important;white-space:nowrap!important}
+body #wrap #chartCard .ops{flex:0 0 auto!important;margin-left:auto!important;gap:4px!important}
+body #wrap #chartCard #bLive{display:none!important}
+body #wrap #chartCard #tfSeg button{min-width:38px!important;padding:0 7px!important;font-size:12px!important}
+body #wrap #chartCard .card-subtitle.pair-sub{display:none!important}
+</style>
+<style id="v271">
+/* v271 三件套：货币对(左) · 更新时间(中) · 周期(右) */
+body #wrap #chartCard>.card-header{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
+  justify-content:space-between!important;gap:10px!important;padding:0 12px!important}
+body #wrap #chartCard .pair-lead{flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:8px!important;overflow:visible!important}
+body #wrap #chartCard .pair-head{flex:0 0 auto!important;margin:0!important}
+body #wrap #chartCard #updInline{display:inline-block!important;flex:0 0 auto!important;margin:0 auto!important;
+  font-size:12px!important;color:#1C2029!important;white-space:nowrap!important;text-align:center!important}
+body #wrap #chartCard .ops{flex:0 0 auto!important;margin-left:0!important;gap:4px!important;display:flex!important;align-items:center!important}
+body #wrap #chartCard #bLive{display:none!important}
+</style>
+<script id="v271js">
+(function(){
+  function two(n){return (n<10?'0':'')+n;}
+  function paint(){
+    try{
+      var hd=document.querySelector('#chartCard>.card-header');if(!hd)return;
+      var ops=hd.querySelector('.ops');
+      var el=document.getElementById('updInline');
+      if(!el){el=document.createElement('span');el.id='updInline';}
+      if(ops&&el.parentNode!==hd)hd.insertBefore(el,ops);
+      var bars=(typeof DATA!=='undefined'&&DATA&&DATA.bars)?DATA.bars:null;
+      var b=bars&&bars.length?bars[bars.length-1]:null;
+      var hhmm='';
+      if(b&&b.t){var p=String(b.t).split(' ');hhmm=p[1]||p[0];}
+      if(!hhmm){var d=new Date();hhmm=two(d.getHours())+':'+two(d.getMinutes());}
+      el.textContent='更新 '+hhmm;
+    }catch(e){}
+  }
+  paint();try{setInterval(paint,30000);}catch(e){}
+  })();
+</script>
 </body>
 </html>
