@@ -17886,5 +17886,31 @@ body .card-bd>section.card,body .card-bd>div.card,body .card-bd>section.card.car
   background:#F5F6F8!important;border:0!important;border-radius:10px!important;padding:10px!important;box-sizing:border-box!important;box-shadow:none!important}
 body .card.cat,body #wrap .card.card{background:#FFFFFF!important}
 </style>
+<style id="v286">
+/* v286 外层卡白、内层内容块浅灰白（JS 直写内联，绕开多层 !important 战争） */
+body .card.cat,body .card.card{background:#FFFFFF!important}
+body .card.cat>*:not(.card-header),body .card.card>*:not(.card-header){border:0!important}
+</style>
+<script id="v286js">
+(function(){
+  function apply(){
+    try{
+      document.querySelectorAll('.card-bd > *').forEach(function(el){
+        if(!el||el.nodeType!==1)return;
+        el.style.setProperty('background','#F5F6F8','important');
+        el.style.setProperty('border-radius','10px','important');
+        el.style.setProperty('padding','10px','important');
+        el.style.setProperty('border','0','important');
+        el.style.setProperty('box-shadow','none','important');
+        el.style.setProperty('box-sizing','border-box','important');
+      });
+      document.querySelectorAll('.card.cat, .card.card').forEach(function(el){
+        el.style.setProperty('background','#FFFFFF','important');
+      });
+    }catch(e){}
+  }
+  apply();try{setInterval(apply,1200);}catch(e){}
+})();
+</script>
 </body>
 </html>
