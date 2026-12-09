@@ -17169,5 +17169,44 @@ body #chartCard .ops #tfSeg button{height:28px!important;min-height:28px!importa
   display:inline-flex!important;align-items:center!important;justify-content:center!important}
 body #chartCard .ops #tfSeg .tfSlide{top:0!important;bottom:0!important;height:28px!important;border-radius:8px!important}
 </style>
+<style id="v313">
+/* v313 把看盘页「状态卡」的卡片格式与元素规格套到其它 TAB 的模块卡（看盘页不动） */
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card{
+  border:1px solid rgba(10,10,11,.06)!important;border-radius:10px!important;background:#FFFFFF!important;
+  box-shadow:none!important;padding:0!important;overflow:hidden!important}
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-header{
+  padding:9px 12px 2px!important;border-bottom:0!important;display:flex!important;
+  align-items:flex-start!important;gap:8px!important}
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-title{font-size:12.5px!important;font-weight:700!important;color:#0A0A0B!important;letter-spacing:.125px!important}
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-subtitle{font-size:10px!important;color:#6E6E73!important;line-height:1.45!important;margin-top:1px!important}
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-bd{padding:12px 12px 14px!important;border:0!important;background:transparent!important}
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-badge{
+  font-size:10.5px!important;font-weight:600!important;border-radius:5px!important;
+  background:#F4F4F6!important;color:#4B5563!important;padding:2px 8px!important;border:0!important}
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-badge.solid{
+  background:#E8590C!important;color:#FFFFFF!important;border-radius:999px!important;padding:1px 8px!important}
+/* 行级元素统一成 8px 倒角浅灰块，不再画线 */
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-bd :is(.setting-row,.srow,.ev-row,.hb-row,.ord-row,.plan-row,.st-row,.zrow,.jrev-item,.sf-row,.qc-l,.lrn-note,.alert-item,.bk-row,.map-updated){
+  background:#F7F7F9!important;border:0!important;border-radius:8px!important;
+  padding:8px 10px!important;margin:0 0 6px!important;box-shadow:none!important;inset:auto!important}
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-bd :is(.setting-row,.srow,.ev-row,.hb-row,.ord-row,.plan-row,.st-row,.zrow,.jrev-item,.sf-row,.qc-l,.lrn-note,.alert-item,.bk-row):last-child{margin-bottom:0!important}
+/* 标签/数值字级：与状态卡的 st3-k / st3-m / st3-d 一致 */
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) :is(.card-bd th,.k,.sk,.bk-k,.map-k,.ev-k){
+  font-size:10.5px!important;font-weight:400!important;color:#6E6E73!important;letter-spacing:.5px!important;border:0!important}
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) :is(.card-bd td,.v,.sv,.bk-v,.map-v,.ev-v){
+  font-size:10.5px!important;color:#5C5C63!important;border:0!important;background:transparent!important}
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) :is(.card-bd b,strong){color:#0B0B0C!important}
+/* 表格：拆成行块，去掉所有行线，只留极淡斑马底 */
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-bd table{border-collapse:separate!important;border-spacing:0 2px!important}
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-bd :is(td,th){border:0!important;box-shadow:none!important;padding:5px 8px!important}
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-bd tbody tr:nth-child(odd) :is(td,th){background:#F7F7F9!important}
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-bd tbody tr:nth-child(odd) td:first-child{border-top-left-radius:8px!important;border-bottom-left-radius:8px!important}
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-bd tbody tr:nth-child(odd) td:last-child{border-top-right-radius:8px!important;border-bottom-right-radius:8px!important}
+/* 折叠标题行也做成块 */
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-bd details summary{
+  background:#F7F7F9!important;border:0!important;border-radius:8px!important;padding:8px 10px!important;
+  font-size:10.5px!important;color:#6E6E73!important;margin:0 0 6px!important}
+:is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-bd details[open] summary{margin-bottom:6px!important}
+</style>
 </body>
 </html>
