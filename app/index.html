@@ -8575,6 +8575,7 @@ function stateCardHTML(i,v,j,b,s2,ep,cc){
       (PH.local?'<span class="st4-seg loc">局部 '+PH.local.label+'</span>':'')+
       (PH.recent?'<span class="st4-seg rec">最近 '+PH.recent.label+'</span>':'')+
       '<span class="st4-d">'+PH.detail+'</span><span class="st4-h">'+phaseHint(PH,sd)+'</span></div>':'')+
+    (typeof STRhtml==='function'?STRhtml(i):'')+
     (cc&&cc.active?'<div class="st2-note">先冷静一下：'+cc.why+'（还剩 '+Math.max(1,cc.left)+' 分钟）</div>':'')+
     '<details><summary>依据</summary><div class="dgrid">'+
       drow('行情类型',(REG?regTxt+' · '+REG.why+(REG.aux&&REG.aux.mtf?(' · 多周期 '+mtfText(REG.aux.mtf)):''):'—'))+
@@ -11349,6 +11350,98 @@ function regimeLine(reg){
   return reg.name+' · 贴线≤'+reg.near+' · 追价≤'+reg.chase+' · 止损看'+reg.stopBasis+
     (reg.aux&&reg.aux.score?' · 多周期'+reg.aux.score:'');
 }
+
+/* ===== v318 结构指标（只读展示：ADX / 位置 / 前高 / 前低 / 缩量回踩 / 不创新低 / 新高）
+   口径：全部只用已收盘 K 线；只作观察标签，不参与 8 项门槛、不改方向与 planCalc、不下单 ===== */
+function STRADX(i,n){
+  const B=DATA.bars||[];n=n||14;
+  const end=Math.min(B.length-1,i);if(end< n*2+1)return null;
+  const trs=[],pdm=[],ndm=[];
+  for(let k=end-n*2+1;k<=end;k++){
+    const a=B[k-1],b=B[k];if(!a||!b)continue;
+    const h=+b.h,l=+b.l,ph=+a.h,pl=+a.l,pc=+a.c;
+    trs.push(Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc)));
+    const up=h-ph,dn=pl-l;
+    pdm.push(up>dn&&up>0?up:0);ndm.push(dn>up&&dn>0?dn:0);
+  }
+  if(trs.length<n*2)return null;
+  function wilder(arr){let s=0;for(let k=0;k<n;k++)s+=arr[k];
+    const out=[s];for(let k=n;k<arr.length;k++){s=s-s/n+arr[k];out.push(s);}return out;}
+  const trs2=wilder(trs),pds=wilder(pdm),nds=wilder(ndm);
+  let pdi=0,ndi=0;const dx=[];
+  for(let k=0;k<trs2.length;k++){
+    pdi=100*pds[k]/Math.max(trs2[k],1e-9);ndi=100*nds[k]/Math.max(trs2[k],1e-9);
+    dx.push(100*Math.abs(pdi-ndi)/Math.max(pdi+ndi,1e-9));
+  }
+  if(dx.length<n)return null;
+  let s=0;for(let k=0;k<n;k++)s+=dx[k];
+  for(let k=n;k<dx.length;k++)s=s-s/n+dx[k];
+  return {adx:s/n,pdi:pdi,ndi:ndi};
+}
+function STRpiv(i,hi){
+  const B=DATA.bars||[],k=2;const end=Math.min(B.length-1,i);
+  for(let p=end-3;p>=Math.max(k,end-160);p--){
+    const b=B[p];if(!b)continue;let ok=true;
+    for(let q=p-k;q<=p+k;q++){
+      if(q<0||q>end||q===p)continue;const o=B[q];if(!o)continue;
+      if(hi?(+o.h>+b.h):(+o.l<+b.l)){ok=false;break;}
+    }
+    if(ok)return b;
+  }
+  return null;
+}
+function STRstruct(i){
+  const B=DATA.bars||[],b=B[Math.min(B.length-1,i)];if(!b)return null;
+  const end=Math.min(B.length-1,i),atr=Math.max(+b.atr||0,1e-9),c=+b.c;
+  const o={atr:atr,adx:null,adxTone:'无',pos:null,posLb:'—',ph:null,pl:null,
+           volShrink:false,pullback:false,noNewLow:false,newHigh:false};
+  const A=STRADX(end,14);
+  if(A){o.adx=A.adx;o.adxTone=A.adx>=40?'过热':A.adx>=25?(A.pdi>=A.ndi?'趋势↑':'趋势↓'):A.adx>=20?'偏弱':'无';}
+  /* 位置：近 120 根区间内的百分位 */
+  const N=Math.min(120,end+1);let lo=Infinity,hi=-Infinity;
+  for(let k=end-N+1;k<=end;k++){const q=B[k];if(!q)continue;lo=Math.min(lo,+q.l);hi=Math.max(hi,+q.h);}
+  if(hi>lo){const r=(c-lo)/(hi-lo);o.pos=Math.round(r*100);
+    o.posLb=r<=0.2?'底部':r<=0.4?'下沿':r<=0.6?'中部':r<=0.8?'上沿':'顶部';}
+  const PH=STRpiv(end,true),PL=STRpiv(end,false);
+  if(PH&&+PH.h>c)o.ph=((+PH.h)-c)/atr;
+  if(PL&&+PL.l<c)o.pl=-((c-(+PL.l))/atr);
+  /* 缩量：量 < 前 20 均量 0.8 */
+  let vsum=0,vn=0;for(let k=Math.max(0,end-20);k<end;k++){const q=B[k];if(!q)continue;vsum+=(+q.v||0);vn++;}
+  const vavg=vn?vsum/vn:0;
+  o.volShrink=!!(vavg>0&&(+b.v||0)<vavg*0.8);
+  /* 回踩：近 2 根收低 且 距 MA26 ≤0.6 ATR（均线取 bar.ma26 或自算） */
+  let ma26=null;
+  if(typeof MA26!='undefined'&&MA26&&MA26.length>end)ma26=+MA26[end];
+  const p1=B[end-1],p2=B[end-2];
+  const falling=!!(p1&&p2&&+b.c<+p1.c&&+p1.c<+p2.c);
+  const nearMa=(ma26!=null&&Math.abs(c-ma26)/atr<=0.6);
+  o.pullback=!!(falling&&o.volShrink&&(nearMa||Math.abs(c-(ma26==null?c:ma26))/atr<=0.8));
+  /* 不创新低：近 5 根最低 > 之前 20 根最低 */
+  let rl=Infinity,pl2=Infinity;
+  for(let k=Math.max(0,end-4);k<=end;k++){const q=B[k];if(q)rl=Math.min(rl,+q.l);}
+  for(let k=Math.max(0,end-24);k<Math.max(0,end-4);k++){const q=B[k];if(q)pl2=Math.min(pl2,+q.l);}
+  o.noNewLow=!!(isFinite(rl)&&isFinite(pl2)&&rl>pl2);
+  /* 新高：本根最高 ≥ 前 96 根最高 */
+  let hh=-Infinity;for(let k=Math.max(0,end-96);k<end;k++){const q=B[k];if(q)hh=Math.max(hh,+q.h);}
+  o.newHigh=!!(isFinite(hh)&&+b.h>=hh);
+  return o;
+}
+function STRhtml(i){
+  let o=null;try{o=STRstruct(i);}catch(e){return '';}
+  if(!o)return '';
+  const P=function(v){return v==null?'—':(v>=0?'+':'')+v.toFixed(1)+'ATR';};
+  const on=function(v){return v?'是':'否';};
+  const rows=[];
+  rows.push('<span>ADX '+(o.adx==null?'—':o.adx.toFixed(0))+' '+o.adxTone+'</span>');
+  rows.push('<span>位置 '+(o.pos==null?'—':o.pos+'%')+' '+o.posLb+'</span>');
+  rows.push('<span>前高 '+P(o.ph)+'</span>');
+  rows.push('<span>前低 '+P(o.pl)+'</span>');
+  rows.push('<span class="'+(o.pullback?'ok':'')+'">缩量回踩 '+on(o.pullback)+'</span>');
+  rows.push('<span class="'+(o.noNewLow?'ok':'')+'">不创新低 '+on(o.noNewLow)+'</span>');
+  rows.push('<span class="'+(o.newHigh?'ok':'')+'">新高 '+on(o.newHigh)+'</span>');
+  return '<div class="st3-meta st3-struct"><span class="st3-chip">结构</span>'+rows.join('')+'</div>';
+}
+
 function ckItems(i,side,reg,lvl){
   const b=DATA.bars[i];if(!b)return [];
   const NEAR=(reg&&reg.near!=null)?reg.near:0.5;   // 这类行情里「贴线」的容忍度
@@ -17117,6 +17210,59 @@ body #chartCard .card-header{padding-left:14px!important;padding-right:14px!impo
   white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:26px!important;
   border-radius:6px!important;margin:0!important;text-align:center!important;
   background:#F6F6F8!important;color:#2B2F36!important;border:0!important;box-shadow:none!important}
+
+/* 结构指标行：只读观察，样式与状态卡 meta 同款 */
+#card .st3-struct{margin-top:6px;gap:3px 8px;color:#6E6E73}
+#card .st3-struct .ok{color:#12805C;font-weight:600}
+
+/* 窄屏：更新时间回到副标题行，避免和右侧「实时」按钮叠字 */
+@media (max-width:430px){
+  body #updAt{position:static!important;left:auto!important;top:auto!important;transform:none!important;
+    opacity:1!important;animation:none!important;display:inline!important;margin-left:6px}
+  #chartCard .pair-sub{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important}
+  #chartCard .card-header{align-items:flex-start!important}
+}
+
+/* 手机端：六列按钮字号再压一档，图标缩到 11px，四字标签不再被截 */
+@media (max-width:430px){
+  #dataCard>.card-header>.ops>button,#dataCard>.card-header>.ops>a{font-size:8px!important;padding:0 1px!important;
+    letter-spacing:-.2px!important;height:24px!important;line-height:24px!important;gap:2px!important;overflow:hidden!important}
+  #dataCard>.card-header>.ops{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important}
+  #dataCard>.card-header>.ops>button svg,#dataCard>.card-header>.ops>a svg{width:11px!important;height:11px!important}
+  #shareCard .card-header{flex-wrap:wrap!important}
+  #shareCard .card-title{white-space:nowrap!important}
+}
+
+/* 手机端：非看盘页标题独占一行，操作按钮移到下一行单行横排，不再挤竖排标题 */
+@media (max-width:430px){
+  section.card>.card-header{flex-wrap:wrap!important}
+  section.card>.card-header>div:first-child{flex:1 1 100%!important;min-width:0!important}
+  section.card>.card-header>.ops{margin-left:0!important;width:100%!important;justify-content:flex-start!important;
+    flex-wrap:nowrap!important;gap:4px!important;overflow-x:auto!important;scrollbar-width:none}
+  section.card>.card-header>.ops::-webkit-scrollbar{display:none}
+  section.card>.card-header>.ops>*{flex:none!important;font-size:9px!important;height:26px!important;
+    padding:0 6px!important;line-height:26px!important;white-space:nowrap!important}
+  section.card>.card-header>.card-title{white-space:nowrap!important}
+}
+
+@media (max-width:430px){
+  :is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-header{flex-wrap:wrap!important}
+  :is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-header>div:first-child{flex:1 1 100%!important;min-width:0!important}
+  :is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-header>.ops{margin-left:0!important;width:100%!important;
+    justify-content:flex-start!important;flex-wrap:nowrap!important;gap:4px!important;overflow-x:auto!important}
+  :is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-title{white-space:nowrap!important}
+}
+
+/* 手机端：规则回测五个控件压成一行且都读得清（两个下拉定宽，三个按钮紧凑） */
+@media (max-width:430px){
+  #btCard .ops{flex-wrap:nowrap!important;gap:3px!important;overflow-x:auto!important;width:100%!important;margin-left:0!important}
+  #btCard .ops::-webkit-scrollbar{display:none}
+  #btCard .ops select{width:66px!important;max-width:66px!important;min-width:66px!important;flex:none!important;
+    height:26px!important;font-size:8.8px!important;padding:0 1px!important}
+  #btCard .ops button{flex:none!important;height:26px!important;font-size:8.6px!important;padding:0 3px!important;
+    line-height:26px!important;white-space:nowrap!important}
+  #btCard .ops button svg,#btCard .ops select+button svg{width:11px!important;height:11px!important}
+}
 </style>
 <script id="v317js">
 (function(){
@@ -17244,5 +17390,13 @@ body #chartCard .ops #tfSeg .tfSlide{top:0!important;bottom:0!important;height:2
   font-size:10.5px!important;color:#6E6E73!important;margin:0 0 6px!important}
 :is(#tabAchieve,#tabReview,#tabLearn,#tabTools) .card-bd details[open] summary{margin-bottom:6px!important}
 </style>
-</body>
+<style id="v319">
+/* v319 窄屏：更新时间强制回到副标题行（后置覆盖 v312 的绝对居中） */
+@media (max-width:430px){
+  html body #chartCard .card-header #updAt{position:static!important;left:auto!important;top:auto!important;
+    transform:none!important;opacity:1!important;animation:none!important;display:inline!important;
+    margin-left:6px!important;white-space:nowrap!important}
+  html body #chartCard .card-header .pair-sub{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important}
+}
+</style></body>
 </html>
