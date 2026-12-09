@@ -7723,7 +7723,7 @@ function drawLive(){
       const ptxt=PX(lb.c);
       ctx.font='700 '+pix+'px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif';
       const ptw=ctx.measureText(ptxt).width;
-      ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=.9;ctx.fillStyle='#F5F5F7';
+      ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=.9;ctx.fillStyle='#FFFFFF';
       ctx.beginPath();const prx=L+1,pry=T+2,prw=ptw+12,prh=pix+18,prr=8;
       ctx.moveTo(prx+prr,pry);ctx.lineTo(prx+prw-prr,pry);ctx.quadraticCurveTo(prx+prw,pry,prx+prw,pry+prr);
       ctx.lineTo(prx+prw,pry+prh-prr);ctx.quadraticCurveTo(prx+prw,pry+prh,prx+prw-prr,pry+prh);
@@ -7805,7 +7805,7 @@ function drawCore(){
   if(!(w>0&&h>0)) return;
   if(!(S.width>0)) S.width=96;                                        // 窗口数没初始化时用默认 96 根
   ctx.clearRect(0,0,w,h);
-  try{ctx.fillStyle='#F5F5F7';ctx.fillRect(0,0,w,h);}catch(e){}
+  try{ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,w,h);}catch(e){}
   const {bars,off,w:cnt}=view(),n=bars.length;if(!n) return;
   const L=6,R=AXR(),T=10,B=22,pw=w-L-R,ph=h-T-B;      // 右侧留出独立价格轴栏，标签不再压住 K 线
   const PL=scalePlan(); const lo=PL.lo,hi=PL.hi;      // 量程只算一次，sig 和绘制用同一结果
@@ -7930,7 +7930,7 @@ function drawCore(){
         ctx.save();ctx.textAlign='left';
         const lw2=ctx.measureText(lb2).width;
         const ly=(yv<T+48)?(yv+15):(yv-4);
-        ctx.fillStyle='rgba(245,245,247,.94)';ctx.fillRect(L+2,ly-13,lw2+8,16);
+        ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillRect(L+2,ly-13,lw2+8,16);
         ctx.fillStyle='#3B4048';ctx.fillText(lb2,L+4,ly);
         ctx.restore();ctx.textAlign='left';
       }
@@ -7951,7 +7951,7 @@ function drawCore(){
         ctx.font=F(11);ctx.fillStyle='#3B4048';
         const lbt=txt+(n?' · '+n+'触':'');
         const lwt=ctx.measureText(lbt).width;
-        ctx.fillStyle='rgba(245,245,247,.94)';ctx.fillRect(L+2,yv-16,lwt+8,15);
+        ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillRect(L+2,yv-16,lwt+8,15);
         ctx.fillStyle='#3B4048';ctx.fillText(lbt,L+4,yv-3);
       }
     };
@@ -17486,6 +17486,29 @@ body #wrap #card .st3-meta,body #wrap #card .st4-phase{background:#F5F5F7!import
 /* 其它卡片内小块保持很淡的中性浅灰 */
 body #wrap .card.card .card-bd .card,body #wrap .card.card .m4,body #wrap .card.card .kv,
 body #wrap .card.card .box,body #wrap .card.card .setting-row,body #wrap .card.card .wk-cell{background:#F5F6F8!important}
+</style>
+<style id="v254">
+/* v254 大背景纯白；去掉卡片外壳，内容区用暖灰块区分 */
+html,body,#wrap{background:#FFFFFF!important}
+body #wrap #chartCard,body #wrap #chartCard .cvWrap,body #wrap #cv{background:#FFFFFF!important}
+/* 卡片外壳：无底色、无边框、无圆角、无阴影 —— 只剩内容 */
+body #wrap .card.card,body #wrap .card.cat,body #wrap section.card.card,body #wrap .tgrp .card.card{
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  padding:0!important;margin:0 0 14px!important}
+/* 内容块：暖灰 */
+body #wrap .card.card>.card-bd,body #wrap .card.cat>.card-bd,
+body #wrap #card,body #wrap #sigCard,body #wrap #sigStrip{
+  background:#F6F2EA!important;border:0!important;border-radius:0!important;padding:12px!important}
+body #wrap #sigCard{background:#F6F2EA!important}
+/* 状态卡内部小块：更深一档暖灰 */
+body #wrap #card .st3-hero,body #wrap #card .st3-grid .st3-cell,
+body #wrap #card .st3-meta,body #wrap #card .st4-phase{background:#EFE8DD!important;border-radius:0!important}
+/* 其它卡内小块也暖灰 */
+body #wrap .card.card .card-bd .card,body #wrap .card.card .m4,body #wrap .card.card .kv,
+body #wrap .card.card .box,body #wrap .card.card .setting-row,body #wrap .card.card .wk-cell{
+  background:#EFE8DD!important;border-radius:0!important;border:0!important}
+body #wrap .card.card>.card-header,body #wrap .card.cat>.card-header{padding:0 0 6px!important;border:0!important}
+body #wrap #cardBox{background:transparent!important;padding:0!important}
 </style>
 </body>
 </html>
