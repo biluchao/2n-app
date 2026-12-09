@@ -17541,5 +17541,42 @@ body #wrap #row button,body #wrap #bShort,body #wrap #bLong,body #wrap #bExit,bo
 body #wrap #row button *{border-radius:10px!important}
 body #wrap #row button{height:44px!important}
 </style>
+<style id="v257">
+/* v257 看盘底排四个键：浅灰白底卡片（同状态卡），字用语义色 */
+body #wrap #row{gap:8px!important}
+body #wrap #row button{background:#F5F6F8!important;border:0!important;border-radius:10px!important;
+  box-shadow:none!important;height:46px!important;color:#1C2029!important;font-weight:700!important}
+body #wrap #row button *{color:inherit!important;stroke:currentColor!important}
+body #wrap #bShort{color:#C2570E!important}
+body #wrap #bLong{color:#12805C!important}
+body #wrap #bExit{color:#1C2029!important}
+body #wrap #bSkip{color:#3B4048!important}
+body #wrap #row button:active{background:#EFF1F4!important;color:#1C2029!important}
+body #wrap #tabBar{background:#FFFFFF!important}
+</style>
+<style id="v259">
+/* v259 底栏纯白；选中项不铺底色（看盘那一栏就是白的），只保留橙色图标/下划线 */
+html,body,#wrap,#wrap .tabpane{background:#FFFFFF!important}
+body #wrap #tabBar{background:#FFFFFF!important;background-image:none!important;border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body #wrap #tabBar button{background:transparent!important;border:0!important;box-shadow:none!important}
+body #wrap #tabBar button.on{background:transparent!important;color:#1C2029!important}
+</style>
+<style id="v260">
+/* v260 底栏强制纯白（提权到 #tabBar#tabBar 压过旧规则） */
+html body #wrap #tabBar#tabBar{background:#FFFFFF!important;background-color:#FFFFFF!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #wrap #tabBar#tabBar button,html body #wrap #tabBar#tabBar button.on{background:transparent!important;border:0!important}
+html,body,#wrap,#wrap .tabpane{background:#FFFFFF!important}
+</style>
+<style id="v261">
+/* v261 底栏不在 #wrap 内（之前选择器全落空）：直接按 body #tabBar 提权改白 */
+html body #tabBar#tabBar{background:#FFFFFF!important;background-color:#FFFFFF!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #tabBar#tabBar button{background:transparent!important;border:0!important;box-shadow:none!important}
+html body #tabBar#tabBar button.on{background:transparent!important;color:#1C2029!important}
+html body #tabBar#tabBar button.on svg{stroke:#C2570E!important}
+html,body{background:#FFFFFF!important}
+</style>
 </body>
 </html>
