@@ -17117,15 +17117,48 @@ body #tabBar button.on{background:transparent!important}
 
 
 
-<style id="v310">
-/* v310 周期选择由药丸容器改成独立方块：去掉外壳，每个周期自成一枚倒角方块 */
-body #chartCard .ops #tfSeg{background:transparent!important;padding:0!important;gap:4px!important;
-  border-radius:0!important;box-shadow:none!important;border:0!important}
-body #chartCard .ops #tfSeg button{
-  border:0!important;border-radius:8px!important;background:#F1F1F4!important;color:var(--ink2)!important;
-  font-size:10.5px!important;font-weight:600!important;padding:4px 8px!important;min-height:0!important;
-  line-height:1.25!important;box-shadow:none!important}
-body #chartCard .ops #tfSeg button.on{background:#E2661A!important;color:#FFFFFF!important;font-weight:700!important}
+<style id="v311">
+/* v311 周期选择：一体滑轨 + 方块倒角滑块，不再各自漂方块 */
+body #chartCard .ops #tfSeg{position:relative!important;display:inline-flex!important;align-items:stretch!important;
+  background:#F1F1F4!important;padding:3px!important;gap:2px!important;border-radius:10px!important;
+  box-shadow:none!important;border:0!important;overflow:hidden!important}
+body #chartCard .ops #tfSeg button{position:relative!important;z-index:2!important;
+  border:0!important;border-radius:0!important;background:transparent!important;color:var(--ink2)!important;
+  font-size:10.5px!important;font-weight:600!important;padding:4px 9px!important;min-height:0!important;
+  line-height:1.25!important;box-shadow:none!important;transition:color .18s ease!important}
+body #chartCard .ops #tfSeg button.on{background:transparent!important;color:#FFFFFF!important;font-weight:700!important}
+body #chartCard .ops #tfSeg .tfSlide{position:absolute!important;z-index:1!important;top:3px!important;bottom:3px!important;
+  left:0!important;width:var(--tfw,0px)!important;border-radius:8px!important;background:#E2661A!important;
+  transition:transform .24s cubic-bezier(.2,.75,.25,1),width .24s cubic-bezier(.2,.75,.25,1)!important}
+body #chartCard .ops #tfSeg .tfSlide.init{transition:none!important}
 </style>
+<script id="v311js">
+(function(){
+ var seg=null,thumb=null;
+ function place(instant){
+   try{
+     if(!seg)seg=document.querySelector('#chartCard #tfSeg')||document.getElementById('tfSeg');
+     if(!seg)return;
+     if(!thumb||thumb.parentNode!==seg){thumb=seg.querySelector('.tfSlide');
+       if(!thumb){thumb=document.createElement('span');thumb.className='tfSlide init';seg.insertBefore(thumb,seg.firstChild);}}
+     var on=seg.querySelector('button.on')||seg.querySelector('button');
+     if(!on)return;
+     var w=on.offsetWidth,h=on.offsetHeight,ox=on.offsetLeft-seg.clientLeft;
+     if(!w)return;
+     thumb.style.setProperty('--tfw',w+'px');
+     thumb.style.height=(h)+'px';
+     thumb.style.transform='translateX('+ox+'px)';
+     if(instant){thumb.classList.add('init');}else{setTimeout(function(){thumb.classList.remove('init');},20);}
+   }catch(e){}
+ }
+ var n=0,t=setInterval(function(){place(true);if(++n>26)clearInterval(t);},200);
+ function safe(){place(false);}
+ document.addEventListener('click',function(e){try{if(e.target.closest&&e.target.closest('#tfSeg button'))setTimeout(safe,30);}catch(err){}},true);
+ try{new MutationObserver(function(){safe();}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});}catch(e){}
+ window.addEventListener('resize',function(){setTimeout(function(){place(true);},60);});
+ window.addEventListener('load',function(){setTimeout(function(){place(true);},120);});
+})();
+</script>
+
 </body>
 </html>
