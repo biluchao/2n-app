@@ -17899,7 +17899,7 @@ body .card.cat>*:not(.card-header),body .card.card>*:not(.card-header){border:0!
         if(!el||el.nodeType!==1)return;
         el.style.setProperty('background','#F5F6F8','important');
         el.style.setProperty('border-radius','10px','important');
-        el.style.setProperty('padding','10px','important');
+        el.style.setProperty('padding','8px 10px','important');
         el.style.setProperty('border','0','important');
         el.style.setProperty('box-shadow','none','important');
         el.style.setProperty('box-sizing','border-box','important');
@@ -17912,5 +17912,18 @@ body .card.cat>*:not(.card-header),body .card.card>*:not(.card-header){border:0!
   apply();try{setInterval(apply,1200);}catch(e){}
 })();
 </script>
+<style id="v287">
+/* v287 内层排版对齐、上下文间距收紧；数据行浅灰白/白交替 */
+body .card-bd{gap:6px!important;row-gap:6px!important;display:flex!important;flex-direction:column!important}
+body .card table{border-collapse:separate!important;border-spacing:0!important}
+body .card table tbody tr:nth-child(odd) td{background:#FFFFFF!important}
+body .card table tbody tr:nth-child(even) td{background:#F5F6F8!important}
+body .card table th{background:transparent!important}
+body .drow,body .lrow,body .wk-row{display:flex!important;justify-content:space-between!important;align-items:baseline!important;gap:12px!important;padding:6px 2px!important;line-height:1.35!important}
+body .drow:nth-child(odd),body .lrow:nth-child(odd),body .wk-row:nth-child(odd){background:#FFFFFF!important}
+body .drow:nth-child(even),body .lrow:nth-child(even),body .wk-row:nth-child(even){background:#F5F6F8!important;border-radius:6px!important}
+body .dk{flex:0 0 auto!important;color:#1C2029!important}
+body .dv{flex:1 1 auto!important;text-align:right!important;color:#1C2029!important}
+</style>
 </body>
 </html>
