@@ -17078,34 +17078,36 @@ body #tfSeg button.on{background:#E2661A!important;color:#FFFFFF!important;box-s
 if(!u||!h)return;if(u.parentNode!==h){h.appendChild(u);}}catch(e){}}
 mv();var n=0,t=setInterval(function(){mv();if(++n>40)clearInterval(t);},250);})();
 </script>
-<style id="v315">
-/* v315 图表边界按视口实测取：量出卡片左侧离屏距离，用负外边距把它推到左右屏边 */
-body #chartCard{max-width:none!important;border:0!important;border-radius:0!important;
-  box-shadow:none!important;background:#FFFFFF!important;padding:0!important}
-body #chartCard .card-header{padding-left:12px!important;padding-right:12px!important}
+<style id="v316">
+/* v316 图表真正以屏幕边界为界：宽度锁定视口宽（--blw），再用 translateX 归零到屏幕左沿 */
+html,body{overflow-x:hidden!important}
+html{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+body #chartCard{width:var(--blw,100vw)!important;min-width:var(--blw,100vw)!important;max-width:none!important;
+  transform:translateX(var(--blx,0px))!important;margin-left:0!important;margin-right:0!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;background:#FFFFFF!important;padding:0!important}
+body #chartCard .card-header{padding-left:14px!important;padding-right:14px!important}
 </style>
-<script id="v315js">
+<script id="v316js">
 (function(){
- var lastVW=0,lastLeft=null,tries=0;
+ var applied=null,tries=0;
  function bleed(){try{
    var c=document.getElementById('chartCard');if(!c)return false;
    var vw=Math.round(document.documentElement.clientWidth||window.innerWidth||0);
-   if(!vw)return false;
-   /* 先回到基准位置量一次，避免用已扩张后的框去反算 */
-   c.style.marginLeft='0px';c.style.marginRight='0px';c.style.width='';
+   if(!vw||!c.offsetWidth)return false;
    var r=c.getBoundingClientRect();
-   var w=Math.round(r.width),left=Math.round(r.left);
-   if(!w)return false;
-   var ml=-left, mr=-(vw-left-w);
-   c.style.marginLeft=ml+'px';
-   c.style.marginRight=mr+'px';
-   if(vw!==lastVW||left!==lastLeft){lastVW=vw;lastLeft=left;
+   var key=vw+'/'+Math.round(r.left);
+   if(key!==applied){
+     applied=key;
+     var de=document.documentElement.style;
+     de.setProperty('--blw',vw+'px');
+     de.setProperty('--blx',(-Math.round(r.left))+'px');
      try{window.dispatchEvent(new Event('resize'));}catch(e){}
      if(typeof window.__bleedRedraw==='function'){try{window.__bleedRedraw();}catch(e){}}}
    return true;}catch(e){return false;}}
- function tick(){bleed();if(++tries>30)clearInterval(iv);}
- var iv=setInterval(tick,220);tick();
- window.addEventListener('resize',function(){setTimeout(function(){tries=0;tick();},80);});
+ function tick(){bleed();if(++tries>40)clearInterval(iv);}
+ var iv=setInterval(tick,200);tick();
+ window.addEventListener('resize',function(){setTimeout(function(){tries=0;tick();},90);});
  window.addEventListener('orientationchange',function(){setTimeout(function(){tries=0;tick();},220);});
 })();
 </script>
