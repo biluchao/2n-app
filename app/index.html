@@ -17044,5 +17044,14 @@ body #card .st3-cell{border:0!important;border-radius:8px!important;box-shadow:n
 </style>
 
 
+<style id="v301">
+/* v301 去掉卡片正文层（.card-bd / #card）自己的边界线；状态大卡外壳线保留 */
+body .card-bd,body #card,body #sigCard.card-bd,body .card>.card-bd{
+  border:0!important;border-top:0!important;border-bottom:0!important;
+  border-left:0!important;border-right:0!important;
+  box-shadow:none!important;outline:0!important;border-radius:0!important;
+  background:transparent!important}
+body .card-bd:before,body .card-bd:after{display:none!important;border:0!important}
+</style>
 </body>
 </html>
