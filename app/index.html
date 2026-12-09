@@ -17911,7 +17911,7 @@ body .card.cat>*:not(.card-header),body .card.card>*:not(.card-header){border:0!
     try{
       // v288 反转：按模块合并成「一块」——.card-bd 整体浅灰白，子元素不再各自成块
       document.querySelectorAll('.card-bd').forEach(function(el){
-        el.style.setProperty('background','#F5F6F8','important');
+        el.style.setProperty('background','#FFFFFF','important');
         el.style.setProperty('border-radius','10px','important');
         el.style.setProperty('padding','10px','important');
         el.style.setProperty('border','0','important');
@@ -18007,6 +18007,24 @@ body .drow:nth-child(odd),body .drow:nth-child(even),body .lrow:nth-child(odd),b
 body .wk-row:nth-child(odd),body .wk-row:nth-child(even){background:transparent!important;border-radius:0!important}
 body #wrap .card .m4,body #wrap .card .st3-cell,body #wrap .card .srow,body #wrap .card .kv>span{
   background:transparent!important;border:0!important;border-radius:0!important}
+</style>
+<style id="v293">
+/* v293 模块大卡恢复白底；卡「内」的小卡保持浅灰白，不改 */
+body .card,body .card.card,body .card.cat,body #wrap .card.card,body #wrap .card.cat,
+body #cardBox,body #sigCard{background:#FFFFFF!important;border:0!important;box-shadow:none!important}
+body .card-bd,body #wrap .card-bd,body #cardBox>.card-bd,body #sigCard>.card-bd{
+  background:#FFFFFF!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;gap:6px!important}
+body .card-bd>*,body #wrap .card-bd>*{background:transparent!important;padding:0!important;border:0!important;box-shadow:none!important}
+/* 卡内小卡：保留浅灰白 */
+body #wrap .card .m4,body #wrap .card .kv>span,body #wrap #card .st3-hero,body #wrap #card .st3-meta,
+body #wrap #card .st3-grid .st3-cell,body #wrap #card .st4-phase,body #wrap .card .box,
+body #wrap .card .setting-row,body #wrap .card .wk-cell{
+  background:#F5F6F8!important;border:0!important;border-radius:10px!important;padding:8px 10px!important;box-sizing:border-box!important}
+/* 表行保持灰白交替 */
+body .card table tbody tr:nth-child(odd) td{background:#FFFFFF!important}
+body .card table tbody tr:nth-child(even) td{background:#F5F6F8!important}
+body .drow:nth-child(odd),body .lrow:nth-child(odd),body .wk-row:nth-child(odd){background:#FFFFFF!important}
+body .drow:nth-child(even),body .lrow:nth-child(even),body .wk-row:nth-child(even){background:#F5F6F8!important;border-radius:6px!important}
 </style>
 </body>
 </html>
