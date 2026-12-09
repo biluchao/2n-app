@@ -17587,5 +17587,39 @@ html body #wrap #row #bSkip{background:#0E1217!important;border:0!important;colo
 html body #wrap #row #bShort *,html body #wrap #row #bLong *,html body #wrap #row #bSkip *{color:#FFFFFF!important;stroke:#FFFFFF!important}
 html body #wrap #row #bExit *{color:#1C2029!important;stroke:#1C2029!important}
 </style>
+<style id="v263">
+/* v263 取消卡片外壳；标题大一号；内容用更淡的浅灰白卡片；四键改回药丸 */
+html,body,#wrap{background:#FFFFFF!important}
+/* 外壳：全透明、无内边距 */
+body #wrap .card.card,body #wrap .card.cat,body #wrap section.card.card,body #wrap .tgrp .card.card,
+body #wrap #cardBox,body #wrap #sigCard{
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  padding:0!important;margin:0 0 16px!important}
+/* 标题：大一号 */
+body #wrap .card.card .card-title,body #wrap .card.cat>.card-header .card-title,
+body #wrap #cardBox .card-title{font-size:16px!important;font-weight:700!important;line-height:1.35!important}
+body #wrap .card.card .card-subtitle{font-size:13px!important}
+/* 内容块：淡 50% 的浅灰白卡片 */
+body #wrap #cardBox>.card-bd,body #wrap .card.card>.card-bd,body #wrap .card.cat>.card-bd,
+body #wrap #sigCard>.card-bd,body #wrap #sigCard #sigStrip,body #wrap #sigCard #sigGate,
+body #wrap .card.card .card-bd .card,body #wrap .card.card .m4,body #wrap .card.card .kv,
+body #wrap .card.card .box,body #wrap .card.card .setting-row,body #wrap .card.card .wk-cell,
+body #wrap .card.card .alert-bd,body #wrap #card .st3-hero,body #wrap #card .st3-grid .st3-cell,
+body #wrap #card .st3-meta,body #wrap #card .st4-phase{
+  background:#FAFAFB!important;border:0!important;border-radius:10px!important;box-shadow:none!important;padding:12px!important}
+/* 状態卡内部小块的间距 */
+body #wrap #card .st3-hero,body #wrap #card .st3-grid .st3-cell,
+body #wrap #card .st3-meta,body #wrap #card .st4-phase{margin:0 0 8px!important}
+body #wrap #card .st3-hero,body #wrap #card .st3-meta,body #wrap #card .st4-phase{margin-bottom:8px!important}
+/* 四键：药丸形状，保持填满色 */
+html body #wrap #row{gap:8px!important}
+html body #wrap #row button{border-radius:999px!important;height:44px!important}
+html body #wrap #row #bShort{background:#E2661A!important;color:#FFFFFF!important;border:0!important}
+html body #wrap #row #bLong{background:#0F7A3D!important;color:#FFFFFF!important;border:0!important}
+html body #wrap #row #bExit{background:#FFFFFF!important;color:#1C2029!important;border:1px solid #E9EDF2!important}
+html body #wrap #row #bSkip{background:#0E1217!important;color:#FFFFFF!important;border:0!important}
+html body #wrap #row #bShort *,html body #wrap #row #bLong *,html body #wrap #row #bSkip *{color:#FFFFFF!important;stroke:#FFFFFF!important}
+html body #wrap #row #bExit *{color:#1C2029!important;stroke:#1C2029!important}
+</style>
 </body>
 </html>
