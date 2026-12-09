@@ -7877,16 +7877,30 @@ function drawCore(){
     }
   }catch(e){window.__drawErr=String((e&&e.message)||e);} }
 
-  // 机会区
-  if(false&&S.opp){   // v238 机会区不再铺满高条纹
-    for(let i=0;i<n;i++){
-      const gi=off+i,v=belief(gi);
-      const near=v.dNear<=0.5,brk=v.cross&&v.impulse&&v.dNear<=2.0;
-      if(!(near||brk)) continue;
-      ctx.fillStyle=v.dir==='short'?'rgba(220,38,38,.055)':v.dir==='long'?'rgba(22,163,74,.055)':null;
-      if(ctx.fillStyle===null) continue;
-      ctx.fillRect(x(i)-bw/2-1,T,bw+2,ph);
-    }
+  // 机会区 v288 恢复显示：底部机会条（贴线≤0.5ATR 或 穿线且动能），不再铺满整列条纹
+  if(S.opp&&n>0){
+    const hs=Math.max(10,Math.min(24,Math.round(ph*0.09)));
+    const y0=T+ph-hs;
+    try{
+      for(let i=0;i<n;i++){
+        const gi=off+i;
+        let v=null;try{v=belief(gi);}catch(e){}
+        if(!v) continue;
+        const near=v.dNear<=0.5,brk=!!(v.cross&&v.impulse&&v.dNear<=2.0);
+        if(!(near||brk)) continue;
+        const col=v.dir==='long'?'22,163,74':v.dir==='short'?'194,87,14':'';
+        if(!col) continue;
+        ctx.fillStyle='rgba('+col+','+(brk?0.62:near?0.42:0.26)+')';
+        ctx.fillRect(x(i)-bw/2,y0,Math.max(2,bw),hs);
+      }
+      // 左侧小标签（白底衬托，避免被 K 线吞掉）
+      const lb='机会区';
+      ctx.font=F(9);
+      const lw=ctx.measureText(lb).width;
+      ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(L+2,y0-11,lw+6,11);
+      ctx.fillStyle='rgba(28,32,41,.55)';ctx.textAlign='left';
+      ctx.fillText(lb,L+4,y0-2);
+    }catch(e){window.__drawErr=String((e&&e.message)||e);}
   }
 
   // ATR 带
@@ -17895,11 +17909,20 @@ body .card.cat>*:not(.card-header),body .card.card>*:not(.card-header){border:0!
 (function(){
   function apply(){
     try{
-      document.querySelectorAll('.card-bd > *').forEach(function(el){
-        if(!el||el.nodeType!==1)return;
+      // v288 反转：按模块合并成「一块」——.card-bd 整体浅灰白，子元素不再各自成块
+      document.querySelectorAll('.card-bd').forEach(function(el){
         el.style.setProperty('background','#F5F6F8','important');
         el.style.setProperty('border-radius','10px','important');
-        el.style.setProperty('padding','8px 10px','important');
+        el.style.setProperty('padding','10px','important');
+        el.style.setProperty('border','0','important');
+        el.style.setProperty('box-shadow','none','important');
+        el.style.setProperty('box-sizing','border-box','important');
+      });
+      document.querySelectorAll('.card-bd > *').forEach(function(el){
+        if(!el||el.nodeType!==1)return;
+        el.style.setProperty('background','transparent','important');
+        el.style.setProperty('border-radius','0','important');
+        el.style.setProperty('padding','0','important');
         el.style.setProperty('border','0','important');
         el.style.setProperty('box-shadow','none','important');
         el.style.setProperty('box-sizing','border-box','important');
@@ -17924,6 +17947,26 @@ body .drow:nth-child(odd),body .lrow:nth-child(odd),body .wk-row:nth-child(odd){
 body .drow:nth-child(even),body .lrow:nth-child(even),body .wk-row:nth-child(even){background:#F5F6F8!important;border-radius:6px!important}
 body .dk{flex:0 0 auto!important;color:#1C2029!important}
 body .dv{flex:1 1 auto!important;text-align:right!important;color:#1C2029!important}
+</style>
+<style id="v288">
+/* v288 一个模块 = 一块：.card-bd 整体浅灰白，内部 tile 不再是独立块（按模块名合并） */
+body .card-bd{background:#F5F6F8!important;border:0!important;border-radius:10px!important;padding:10px!important;gap:6px!important}
+body .card-bd>*,body #wrap .card-bd>*{background:transparent!important;padding:0!important;border-radius:0!important;border:0!important;box-shadow:none!important}
+body #wrap #card .st3-hero,body #wrap #card .st3-grid .st3-cell,body #wrap #card .st3-meta,body #wrap #card .st4-phase,
+body #wrap .card.card .m4,body #wrap .card.card .kv,body #wrap .card.card .box,body #wrap .card.card .setting-row,body #wrap .card.card .wk-cell,
+body .ach-hero,body .ach-progress,body .ach-ladder,body .ach-cats{
+  background:transparent!important;border:0!important;box-shadow:none!important;padding:2px 0!important;border-radius:0!important}
+/* 块内行距统一 */
+body .card-bd>div,body .card-bd>section{line-height:1.4!important}
+</style>
+<style id="v289">
+/* v289 图表下工具滑块/设置开关：选中与开启 = 做空同色 #E2661A */
+body #tools button.on,body #tools button[aria-pressed="true"],body #tools .hbtn.on{
+  background:#E2661A!important;border-color:#E2661A!important;color:#FFFFFF!important;box-shadow:none!important}
+body #tools button.on svg,body #tools button.on svg *{stroke:#FFFFFF!important;color:#FFFFFF!important}
+body .toggle.on,body .setting-row .toggle.on,#setToggles .toggle.on{background:#E2661A!important}
+body .toggle.on::after{background:#FFFFFF!important}
+body #tfSeg::after{background:#E2661A!important}
 </style>
 </body>
 </html>
