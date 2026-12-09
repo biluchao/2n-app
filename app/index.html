@@ -7912,6 +7912,7 @@ function drawCore(){
   if(S.srline){
     const sz=srZone(DATA.bars,selI);           // 有效区：按选中的 K 检测（0.5–5ATR 内最热，不取贴脸块）
     const yNow=y((bars[bars.length-1]||{}).c);
+    const seenY=[];
     const lineSty=n=>{const k=Math.min(1,Math.max(0,(Number(n)||0)/5));return {a:+(0.2+0.52*k).toFixed(2),f:+(0.03+0.1*k).toFixed(2),w:+(0.8+0.55*k).toFixed(2)};};
     const hb=(z,rgb,nm)=>{
       if(!z) return;
@@ -7924,7 +7925,8 @@ function drawCore(){
       ctx.font=F(11);ctx.fillStyle='rgba('+rgb+','+Math.min(1,sy.a+0.22)+')';
       // v238 标签贴线右端、简短，避免压住 K 线与现价
       const lb2=nm.replace('有效','')+PX(z.p)+' · '+z.dist_atr.toFixed(2)+'ATR';
-      if(!S.priceChip||Math.abs(yv-yNow)>34){        // 现价附近只留线，不叠字
+      if((!S.priceChip||Math.abs(yv-yNow)>34)&&!seenY.some(function(v){return Math.abs(v-yv)<15;})){
+        seenY.push(yv);
         ctx.save();ctx.textAlign='left';
         const lw2=ctx.measureText(lb2).width;
         const ly=(yv<T+48)?(yv+15):(yv-4);
@@ -7944,7 +7946,8 @@ function drawCore(){
       const sy=lineSty(n);
       ctx.strokeStyle='rgba('+rgb+','+sy.a+')';ctx.lineWidth=sy.w;
       ctx.beginPath();ctx.moveTo(L,Math.round(yv)+0.5);ctx.lineTo(w-R,Math.round(yv)+0.5);ctx.stroke();
-      if(!S.priceChip||yv>T+72){                    // 现价字块区不叠标签
+      if((!S.priceChip||yv>T+72)&&!seenY.some(function(v){return Math.abs(v-yv)<15;})){
+        seenY.push(yv);
         ctx.font=F(11);ctx.fillStyle='#3B4048';
         const lbt=txt+(n?' · '+n+'触':'');
         const lwt=ctx.measureText(lbt).width;
@@ -17443,6 +17446,16 @@ body #wrap #sigCard{background:#FFFFFF!important;border:0!important;border-radiu
 body #wrap #cv{height:var(--chartH)!important}
 @media (min-width:1024px){body #wrap #cv{height:max(328px,var(--chartH))!important}}
 @media (max-width:900px) and (orientation:portrait){:root{--chartH:min(585px,36.3vh)!important}}
+</style>
+<style id="v251">
+/* v251 图表再高 40%；状态卡内所有字（含 势/位/形/险 标签）一律黑色 */
+:root{--chartH:clamp(409px,55.7vh,1229px)!important}
+body #wrap #cv{height:var(--chartH)!important}
+@media (min-width:1024px){body #wrap #cv{height:max(459px,var(--chartH))!important}}
+@media (max-width:900px) and (orientation:portrait){:root{--chartH:min(819px,50.8vh)!important}}
+body #wrap #card .st3-k,body #wrap #card .st3-d,body #wrap #card .st3-lead,
+body #wrap #card .st4-k,body #wrap #card .st4-d,body #wrap #card .st4-h,
+body #wrap #card .dk,body #wrap #card details summary{color:#1C2029!important}
 </style>
 </body>
 </html>
