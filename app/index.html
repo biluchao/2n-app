@@ -4364,7 +4364,7 @@ html body .tabpane{width:100%!important;max-width:none!important}
       <div class="card-bd">
         <div class="lrn-metrics" id="supMetrics">—</div>
         <div class="lrn-regcap">过滤阈值</div>
-        <div class="lrn-hl" id="supTh"></div>
+        <div class="lrn-hl" id="supTh"><input type="range" id="supThr" min="0.30" max="0.80" step="0.01"><span id="supThrV">0.50</span></div>
         <div id="supTable"></div>
         <div class="br-sub" id="supLive">—</div>
         <div class="lrn-regcap">模型层 · int8</div>
@@ -4518,7 +4518,7 @@ html body .tabpane{width:100%!important;max-width:none!important}
           <div class="card-title">数据</div>
           <div class="card-subtitle">本页真实数据摘要</div>
         </div>
-        <div class="ops"><button id="dataBackup" data-ic="download" type="button" title="导出全部本地数据（不含密钥）">备份</button><button id="dataRestore" data-ic="upload" type="button" title="从备份恢复：可选合并或覆盖（覆盖前会自动先导出当前备份）">恢复</button><button id="storeClean" data-ic="trash" type="button" title="清理行情缓存与过期提醒，交易记录与计划不动">清理缓存</button><button id="dataPull" data-ic="cloud" data-ic="cloud" type="button">拉取</button><a class="qbtn" id="dqJson" href="#">质量报告</a><a class="qbtn" href="/api/history" download="BTCUSDT_5m.jsonl">历史库 BTC</a><span class="card-badge" id="dataRange">—</span></div>
+        <div class="ops"><button id="dataBackup" data-ic="download" type="button" title="导出全部本地数据（不含密钥）">备份</button><button id="dataRestore" data-ic="upload" type="button" title="从备份恢复：可选合并或覆盖（覆盖前会自动先导出当前备份）">恢复</button><button id="storeClean" data-ic="trash" type="button" title="清理行情缓存与过期提醒，交易记录与计划不动">清理缓存</button><button id="dataPull" data-ic="cloud" data-ic="cloud" type="button">拉取</button><button class="qbtn" id="dqJson" type="button">质量报告</button><a class="qbtn" href="/api/history" download="BTCUSDT_5m.jsonl">历史库 BTC</a></div>
       </div>
       <div class="card-bd">
         <div class="setting-row wide"><span class="lbl">品种</span><div id="symAlt" style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"></div></div>
@@ -4538,10 +4538,10 @@ html body .tabpane{width:100%!important;max-width:none!important}
         <div id="syncStat" class="sync-stat">—</div>
       </div>
     </section>
-<section class="card" id="shareCard" data-card-ic="users">
+<section class="card collapsed" id="shareCard" data-card-ic="users">
       <div class="card-header">
         <div>
-          <div class="card-title">共享池 · 朋友数据 <span class="card-badge" id="shareN">0</span></div>
+          <div class="card-title"><span class="sh-caret">▸</span> 共享池 · 朋友数据 <span class="card-badge" id="shareN">0</span></div>
           <div class="card-subtitle">导出自己的 / 导入朋友的；系统用公共 K 线校验时间与价格，只统计不改判据</div>
         </div>
         <div class="ops"><button id="shareExport" data-ic="download" type="button">导出数据</button><button id="shareImport" data-ic="upload" type="button">导入数据</button><button id="shareNew" type="button">加人</button></div>
@@ -9488,7 +9488,7 @@ function renderMeta(){
   try{FLOW.wire();FLOW.render();}catch(e){}
   try{REFILL.wire();}catch(e){}
   set('chartSub',(DATA.tf||'5m')+' · '+symNow()+' · '+first.t+' → '+last.t);
-  set('dataRange',last.t);
+  try{set('dataRange',last.t);}catch(e){}
   set('dataN',String(n));
   set('dataSpan',first.t+' → '+last.t);
   set('dataAtr',Number(last.atr).toFixed(2));
@@ -13106,7 +13106,34 @@ DQ.export=function(){
   a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,1)],{type:'application/json;charset=utf-8'}));
   a.download='data-quality_'+((r.snapshot&&r.snapshot.id)||'unknown')+'.json';a.click();
 };
-DQ.init=function(){const b=$('dqJson');if(b&&b.addEventListener)b.addEventListener('click',function(e){if(e&&e.preventDefault)e.preventDefault();DQ.export();});};
+DQ.page=function(){
+  const pg=$('dqPage'),bd=$('dqBody'),at=$('dqAt');
+  if(!pg||!bd)return null;
+  const r=DQ.report();
+  const esc=x=>String(x==null?'—':x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const kv=rows=>'<div class="dq-kv">'+rows.map(p=>'<span class="k">'+esc(p[0])+'</span><span class="v">'+esc(p[1])+'</span>').join('')+'</div>';
+  const s=r.snapshot||{};
+  let html='<div class="dq-sec"><div class="dq-cap">快照</div>'+kv([
+    ['品种',s.sym],['周期',s.tf],['K 线根数',s.n],['区间',(s.from||'')+' → '+(s.to||'')],
+    ['连续性',(s.pass?'通过':'注意')+' · '+s.grade],['缺口',(s.missing||0)+' 根 · 最大跳过 '+(s.maxGap||0)],
+    ['重复 / 倒序 / 坏值',(s.dup||0)+' / '+(s.nonMono||0)+' / '+(s.bad||0)],
+    ['离群 / Gap%',(s.outlier==null?'—':s.outlier)+' / '+(s.gapPct==null?'—':s.gapPct)],
+    ['滞后',(s.staleMin==null?'—':s.staleMin+' 分钟')],['数据源',s.source],['快照 ID',s.id]
+  ])+'</div>';
+  const qc=r.qc;
+  if(qc&&typeof qc==='object'){
+    const qr=[];Object.keys(qc).forEach(function(k){const v=qc[k];if(v==null||typeof v==='object')return;qr.push([k,v]);});
+    if(qr.length)html+='<div class="dq-sec"><div class="dq-cap">数据质量</div>'+kv(qr)+'</div>';
+  }
+  const tfs=Array.isArray(r.tfs)?r.tfs:[];
+  if(tfs.length)html+='<div class="dq-sec"><div class="dq-cap">各周期</div><table class="dq-tb"><thead><tr><th>周期</th><th class="num">根数</th><th>最后一根</th><th class="num">滞后</th><th>状态</th></tr></thead><tbody>'+
+    tfs.map(x=>'<tr><td>'+esc(x.tf)+'</td><td class="num">'+esc(x.n)+'</td><td>'+esc(x.last)+'</td><td class="num">'+esc(x.lag==null?'—':x.lag)+'</td><td>'+(x.ok?'通过':'注意')+'</td></tr>').join('')+'</tbody></table></div>';
+  bd.innerHTML=html;
+  if(at)at.textContent=r.at;
+  pg.classList.add('open');
+  return r;
+};
+DQ.init=function(){const b=$('dqJson');if(b&&b.addEventListener)b.addEventListener('click',function(e){if(e&&e.preventDefault)e.preventDefault();DQ.page();});};
 EXP.dataInfo=function(){try{return DQ.snap();}catch(e){return null;}};
 EXP.dataId=function(){const d=EXP.dataInfo();return d?d.id:EXP.hash();};
 EXP.erf=function(x){const t=1/(1+0.3275911*Math.abs(x));
@@ -13855,8 +13882,9 @@ SUP.render=function(){
       '<div class="lm"><span class="l">过滤后</span><b>'+(e.n||0)+' 笔</b><span class="c">胜率 '+((e.winRate||0)*100).toFixed(0)+'% · 每笔 '+((e.n?e.r/e.n:0)).toFixed(2)+'R</span></div>'+
       '<div class="lm"><span class="l">不过滤</span><b>'+(e.allN||0)+' 笔</b><span class="c">胜率 '+((e.allWin||0)*100).toFixed(0)+'% · 每笔 '+((e.allN?e.allR/e.allN:0)).toFixed(2)+'R</span></div>';
   }
-  const th=$('supTh');
-  if(th){th.innerHTML=[0.35,0.4,0.45,0.5,0.55,0.6,0.65].map(function(t){return '<button type="button" data-th="'+t+'"'+(Math.abs(SUP.threshold-t)<1e-9?' class="on"':'')+'>'+t.toFixed(2)+'</button>';}).join('');}
+  {const sk=$('supThr');
+   if(sk){const v=Number(SUP.threshold)||0.5;if(String(sk.value)!==v.toFixed(2))sk.value=v.toFixed(2);}
+   const sv=$('supThrV');if(sv)sv.textContent=(Number(SUP.threshold)||0.5).toFixed(2);}
   const tb=$('supTable');
   if(tb){
     if(!m||!m.byThr){tb.innerHTML='';}
@@ -13882,7 +13910,9 @@ SUP.init=function(){
   SUP.render();
   {const sw=$('mdlSw');if(sw&&sw.addEventListener)sw.addEventListener('click',function(e){const b=e.target.closest?e.target.closest('[data-m]'):null;if(b){MDL.set(Number(b.getAttribute('data-m'))===1);}});}
   {const b=$('supTrain');if(b&&b.addEventListener)b.addEventListener('click',function(){SUP.train(1200);});}
-  {const th=$('supTh');if(th&&th.addEventListener)th.addEventListener('click',function(e){const b=e.target.closest?e.target.closest('[data-th]'):null;if(b){SUP.threshold=Number(b.getAttribute('data-th'));SUP.save();SUP.render();}});}
+  {const sk=$('supThr');
+   if(sk&&sk.addEventListener)sk.addEventListener('input',function(){SUP.threshold=Math.min(0.8,Math.max(0.3,Number(sk.value)));SUP.save();SUP.render();});
+   if(sk&&sk.addEventListener)sk.addEventListener('change',function(){SUP.threshold=Math.min(0.8,Math.max(0.3,Number(sk.value)));SUP.save();SUP.render();});}
 };
 
 /* v61 元学习：第二层 stacking。学习模型给概率，元学习学「什么情况下该信它」；
@@ -16914,5 +16944,78 @@ try{document.addEventListener('visibilitychange',function(){if(!document.hidden)
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>
+<style id="v298">
+/* v298 所有卡片 10px 倒角 + 数据入口对齐 + 共享池折叠 + 自检重排 + 学习评估对齐 + 阈值滑块 + 质量报告页 */
+body .card,body .card.cat,body .card.card,body .card.dark,body section.card{border-radius:10px!important}
+#dataCard>.card-header .ops{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;width:100%!important;margin-top:6px!important}
+#dataCard>.card-header .ops>button,#dataCard>.card-header .ops>a{width:100%!important;height:26px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0 6px!important;font-size:10.5px!important;border-radius:8px!important;box-sizing:border-box!important}
+#dataRange{display:none!important}
+#dataCard .setting-row.wide{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;align-items:center!important;gap:8px!important}
+#dataCard #symAlt{justify-content:flex-start!important}
+#dataCard .kv{grid-template-columns:auto minmax(0,1fr)!important;gap:4px 10px!important}
+#dataCard .kv .v{text-align:right!important}
+#shareCard.collapsed>.card-bd{display:none!important}
+#shareCard .sh-caret{display:inline-block;transition:transform .2s;transform:rotate(90deg);color:#98A1B0}
+#shareCard.collapsed .sh-caret{transform:rotate(0deg)}
+#selfCard .self-bd .sf-row{display:grid!important;grid-template-columns:78px minmax(0,1fr)!important;gap:2px 8px!important;align-items:baseline!important;padding:6px 2px!important;border-bottom:1px solid #E7EBF1!important}
+#selfCard .self-bd .sf-n{min-width:0!important;font-size:9px!important}
+#selfCard .self-bd .sf-v{text-align:right!important;font-variant-numeric:tabular-nums!important}
+#selfCard .self-bd .sf-t{grid-column:1/-1!important;font-size:8.5px!important;line-height:1.35!important}
+#learnCard .lrn-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+#learnCard .lrn-metrics .lm{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;align-items:baseline!important;gap:2px 8px!important}
+#learnCard .lrn-metrics .lm .l{grid-column:1!important;min-width:56px!important}
+#learnCard .lrn-metrics .lm b{grid-column:2!important;text-align:right!important}
+#learnCard .lrn-metrics .lm .c{grid-column:1/-1!important}
+#learnCard #lrnTable table,#learnCard #lrnReg table,#learnCard #lrnTh table{width:100%!important;table-layout:fixed!important}
+#learnCard #lrnTable td:first-child,#learnCard #lrnReg td:first-child,#learnCard #lrnTh td:first-child{text-align:left!important}
+#learnCard #lrnTable td.num,#learnCard #lrnReg td.num,#learnCard #lrnTh td.num{text-align:right!important;font-variant-numeric:tabular-nums!important}
+#supTh{display:flex!important;align-items:center!important;gap:10px!important;margin:4px 0 8px!important}
+#supThr{-webkit-appearance:none;appearance:none;flex:1 1 auto;height:6px;border-radius:99px;background:#E7EBF1;outline:none;padding:0;margin:0}
+#supThr::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#C2570E;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+#supThr::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#C2570E;border:2px solid #fff}
+#supThrV{flex:none;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:#1C2029;min-width:34px;text-align:right}
+#dqPage{position:fixed;inset:0;z-index:9999;background:#fff;display:none;flex-direction:column}
+#dqPage.open{display:flex}
+#dqPage .dq-top{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #E7EBF1;flex:none}
+#dqPage .dq-top b{font-size:15px}
+#dqPage .dq-top .dim{flex:1 1 auto;font-size:10px;color:#98A1B0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dqPage .dq-top button{flex:none;height:28px;padding:0 10px;border-radius:10px;background:#F5F6F8;border:0;font-size:11px;font-weight:650}
+#dqPage .dq-body{flex:1 1 auto;overflow:auto;padding:10px 12px 24px}
+#dqPage .dq-sec{background:#F5F6F8;border-radius:10px;padding:10px;margin:0 0 8px}
+#dqPage .dq-cap{font-size:10px;font-weight:700;letter-spacing:.05em;color:#565E6D;margin:0 0 6px}
+#dqPage .dq-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:11px}
+#dqPage .dq-kv .k{color:#565E6D}
+#dqPage .dq-kv .v{text-align:right;color:#1C2029;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#dqPage .dq-tb{width:100%;table-layout:fixed;border-collapse:collapse;font-size:10.5px}
+#dqPage .dq-tb th{color:#98A1B0;font-weight:600;text-align:left;padding:3px 2px}
+#dqPage .dq-tb td{padding:4px 2px;border-top:1px solid #E7EBF1}
+#dqPage .dq-tb td.num{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<div id="dqPage" aria-hidden="true">
+  <div class="dq-top"><b>质量报告</b><span id="dqAt" class="dim">—</span>
+    <button id="dqExport" type="button">导出 JSON</button>
+    <button id="dqClose" type="button">关闭</button></div>
+  <div class="dq-body" id="dqBody">—</div>
+</div>
+<script id="v298js">
+(function(){
+ function wire(){
+  try{
+   var pg=document.getElementById('dqPage');
+   var cl=document.getElementById('dqClose');
+   if(cl&&!cl._w){cl._w=1;cl.addEventListener('click',function(){pg&&pg.classList.remove('open');});}
+   var ex=document.getElementById('dqExport');
+   if(ex&&!ex._w){ex._w=1;ex.addEventListener('click',function(){try{DQ.export();}catch(e){}});}
+   if(pg&&!pg._w){pg._w=1;pg.addEventListener('click',function(e){if(e.target===pg)pg.classList.remove('open');});}
+   var sh=document.getElementById('shareCard');
+   if(sh&&!sh._w){sh._w=1;var hd=sh.querySelector('.card-header');
+     if(hd){hd.style.cursor='pointer';hd.addEventListener('click',function(e){
+       if(e.target&&e.target.closest&&e.target.closest('button,a,.ops'))return;
+       sh.classList.toggle('collapsed');});}}
+  }catch(e){}
+ }
+ wire();try{setInterval(wire,1500);}catch(e){}
+})();
+</script>
 </body>
 </html>
