@@ -17375,5 +17375,37 @@ body #wrap #sigCard,body #wrap #sigCard *{color:#1C2029!important}
 body #wrap #tabBar button{color:#5E6775!important}
 body #wrap #tabBar button.on{color:#1C2029!important}
 </style>
+<style id="v247">
+/* v247 状态字语义色：进场绿 / 观望黄 / 做空橙；不用红色 */
+body #wrap #card .st3-top b.st-go,body #wrap #card .st3-top b.st-go *{color:#12805C!important}
+body #wrap #card .st3-top b.st-wait,body #wrap #card .st3-top b.st-wait *{color:#C99700!important}
+body #wrap #card .st3-top b.st-short,body #wrap #card .st3-top b.st-short *{color:#C2570E!important}
+body #wrap #sigCard .sig-k{color:#1C2029!important}
+body #wrap #sigCard b,body #wrap #sigCard .sig-why{color:#1C2029!important}
+body #wrap #sigCard.go b,body #wrap #sigCard.go .sig-why{color:#12805C!important}
+body #wrap #sigCard.wait b,body #wrap #sigCard.wait .sig-why{color:#C99700!important}
+body #wrap #sigCard.short b,body #wrap #sigCard.short .sig-why{color:#C2570E!important}
+</style>
+<script id="v247js">
+(function(){
+  function paint(){
+    try{
+      var b=document.querySelector('#card .st3-top b');if(!b)return;
+      var t=(b.textContent||'').trim();
+      b.classList.remove('st-go','st-wait','st-short');
+      if(t.indexOf('做多')>=0||t.indexOf('进场')>=0)b.classList.add('st-go');
+      else if(t.indexOf('做空')>=0||t.indexOf('卖出')>=0)b.classList.add('st-short');
+      else if(t.indexOf('观察')>=0||t.indexOf('等')>=0||t.indexOf('不出')>=0)b.classList.add('st-wait');
+    }catch(e){}
+  }
+  paint();try{setInterval(paint,1200);}catch(e){}
+})();
+</script>
+<style id="v247b">
+/* 信号条本身带 wait/go 类，状态字同色 */
+body #wrap #sigCard #sigStrip.go b,body #wrap #sigCard #sigStrip.go .sig-why{color:#12805C!important}
+body #wrap #sigCard #sigStrip.wait b,body #wrap #sigCard #sigStrip.wait .sig-why{color:#C99700!important}
+body #wrap #sigCard #sigStrip.short b,body #wrap #sigCard #sigStrip.short .sig-why{color:#C2570E!important}
+</style>
 </body>
 </html>
