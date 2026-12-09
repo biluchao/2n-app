@@ -17059,5 +17059,52 @@ body .st4-phase,body #card .st4-phase{
   border:0!important;box-shadow:none!important;background:transparent!important;
   border-radius:0!important;padding:6px 0!important;margin:6px 0 0!important}
 </style>
+<style id="v303">
+/* v303 头部：去掉货币对下的时间行；更新时间居中到货币对那一行；周期条改浅灰白底+倒角方块 */
+body #chartCard .card-header{position:relative!important}
+body #chartCard .pair-sub{display:none!important}
+body #updAt{position:absolute!important;left:50%!important;top:50%!important;
+  transform:translate(-50%,-50%)!important;display:block!important;
+  font-size:9px!important;color:var(--muted)!important;white-space:nowrap!important;
+  letter-spacing:0!important;z-index:3;pointer-events:none!important}
+body #tfSeg{background:#F6F6F8!important;padding:3px!important;border-radius:10px!important;
+  gap:2px!important;box-shadow:none!important;border:0!important}
+body #tfSeg button{border-radius:7px!important;background:transparent!important;color:var(--gray)!important;
+  box-shadow:none!important;padding:4px 9px!important;font-size:10.5px!important;min-height:0!important}
+body #tfSeg button.on{background:#E2661A!important;color:#FFFFFF!important;box-shadow:none!important;font-weight:700!important}
+</style>
+<script id="v303js">
+(function(){function mv(){try{var u=document.getElementById('updAt');var h=document.querySelector('#chartCard .card-header');
+if(!u||!h)return;if(u.parentNode!==h){h.appendChild(u);}}catch(e){}}
+mv();var n=0,t=setInterval(function(){mv();if(++n>40)clearInterval(t);},250);})();
+</script>
+<style id="v304">
+/* v304 图表整块以屏幕为边界：无卡片外壳、无内留白、左右贴屏 */
+body #chartCard{border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:#FFFFFF!important;padding:0!important;overflow:visible!important}
+body #chartCard .card-header{padding-left:10px!important;padding-right:10px!important}
+</style>
+<script id="v304js">
+(function(){var tries=0;
+function bleed(){try{
+  var w=document.getElementById('wrap'),c=document.getElementById('chartCard');
+  if(!w||!c)return false;
+  var cs=getComputedStyle(w);
+  var pl=parseFloat(cs.paddingLeft)||0,pr=parseFloat(cs.paddingRight)||0;
+  var ml=(-pl)+'px',mr=(-pr)+'px',wd='calc(100% + '+(pl+pr)+'px)';
+  if(c.style.marginLeft!==ml){c.style.marginLeft=ml;c.style.marginRight=mr;c.style.width=wd;
+    try{window.dispatchEvent(new Event('resize'));}catch(e){}
+    if(window.__bleedRedraw&&typeof window.__bleedRedraw==='function'){try{window.__bleedRedraw();}catch(e){}}}
+  return true;}catch(e){return false;}}
+function tick(){if(bleed()&&++tries>12)clearInterval(iv);}
+var iv=setInterval(tick,300);tick();
+window.addEventListener('resize',function(){setTimeout(bleed,80);});
+})();
+</script>
+<style id="v305">
+/* v305 让移到头部的更新时间真正可见（原 .upd 有入场动画，位移后停在 opacity:0） */
+body #updAt{opacity:1!important;animation:none!important;transform:translate(-50%,-50%)!important}
+body .upd{animation:none!important;opacity:1!important}
+</style>
 </body>
 </html>
