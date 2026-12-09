@@ -17911,7 +17911,7 @@ body .card.cat>*:not(.card-header),body .card.card>*:not(.card-header){border:0!
     try{
       // v288 反转：按模块合并成「一块」——.card-bd 整体浅灰白，子元素不再各自成块
       document.querySelectorAll('.card-bd').forEach(function(el){
-        el.style.setProperty('background','#F5F6F8','important');
+        el.style.setProperty('background','#FFFFFF','important');
         el.style.setProperty('border-radius','10px','important');
         el.style.setProperty('padding','10px','important');
         el.style.setProperty('border','0','important');
@@ -17978,6 +17978,15 @@ body .card-badge.solid{background:#1C2029!important;color:#FFFFFF!important;padd
   border-radius:999px!important;margin-left:8px!important}
 /* 其他残留的浅灰小底（未武装/待处理类 chip）一并透明 */
 body .card-title .chip,body .card-title .tag{background:transparent!important;border:0!important;padding:0!important}
+</style>
+<style id="v291">
+/* v291 大卡片去灰：卡体与卡片同白，分区只靠排版与行条纹 */
+body .card-bd,body #wrap .card-bd,body #cardBox>.card-bd,body #sigCard>.card-bd{
+  background:#FFFFFF!important;border:0!important;border-radius:0!important;padding:0 0 2px!important;gap:6px!important}
+body .card-bd>*,body #wrap .card-bd>*{background:transparent!important;padding:0!important;border-radius:0!important;border:0!important;box-shadow:none!important}
+/* 块内浅灰一律只在行条纹上，不铺整块 */
+body .ach-hero,body .ach-progress,body .ach-ladder,body .ach-cats{background:transparent!important}
+body .card.cat,body .card.card{background:#FFFFFF!important}
 </style>
 </body>
 </html>
