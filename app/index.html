@@ -17017,5 +17017,19 @@ body .card,body .card.cat,body .card.card,body .card.dark,body section.card{bord
  wire();try{setInterval(wire,1500);}catch(e){}
 })();
 </script>
+<style id="v299">
+/* v299 取消图表卡片外壳：图表直接铺在白页上；整页底色改白 */
+html,body,#wrap{background:#FFFFFF!important}
+body{color:#1C2029!important}
+body #chartCard,body #wrap #chartCard{
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  padding:0!important;margin:0!important}
+body #chartCard>.card-header{border:0!important;padding:4px 8px 6px!important;background:transparent!important}
+body #chartCard .card-bd,body #chartCard #cvWrap{background:transparent!important;border:0!important;padding:0!important;margin:0!important}
+/* 图表画布也去圆角/白底框，直接铺满 */
+body #chartCard canvas{border-radius:0!important;border:0!important}
+/* 其余卡片仍是白底，与页面同色，只靠内层区分 */
+body #wrap .card.card,body .card.cat,body .card.card{background:#FFFFFF!important}
+</style>
 </body>
 </html>
