@@ -17178,6 +17178,8 @@ html{scrollbar-width:none!important;-ms-overflow-style:none!important}
 html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
 body #chartCard{width:var(--blw,100vw)!important;min-width:var(--blw,100vw)!important;max-width:none!important;
   transform:translateX(var(--blx,0px))!important;margin-left:0!important;margin-right:0!important;
+  /* v322 .card 自带的 transform/width 过渡会让位移滞后 250ms：实测导致量到的左沿偏小、卡片被推宽出屏 */
+  transition:none!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;background:#FFFFFF!important;padding:0!important}
 body #chartCard .card-header{padding-left:14px!important;padding-right:14px!important}
 
@@ -17267,14 +17269,33 @@ body #chartCard .card-header{padding-left:14px!important;padding-right:14px!impo
 <script id="v317js">
 (function(){
  var curW='',curX='',tries=0;
- function absLeft(el){var x=0,p=el;while(p){x+=(p.offsetLeft||0);p=p.offsetParent;}return x;}
  function apply(){
    var c=document.getElementById('chartCard');if(!c)return false;
-   var vw=Math.round(document.documentElement.clientWidth||0);if(!vw)return false;
-   var left=absLeft(c), w=vw+'px', x=(-left)+'px';
-   if(w!==curW){curW=w;document.documentElement.style.setProperty('--blw',w);
-     try{window.dispatchEvent(new Event('resize'));}catch(e){}}
-   if(x!==curX){curX=x;document.documentElement.style.setProperty('--blx',x);
+   var de=document.documentElement;
+   /* v322 视口宽度取三者最小值：布局视口/窗口/可视视口，避免用偏大的值把卡片撑出右边界 */
+   var vw=Math.round(de.clientWidth||0), iw=Math.round(window.innerWidth||0);
+   if(iw&&vw)vw=Math.min(vw,iw); else vw=iw||vw;
+   var vv=(window.visualViewport&&window.visualViewport.width)?Math.round(window.visualViewport.width):0;
+   if(vv)vw=Math.min(vw,vv);
+   if(!vw)return false;
+   /* v322 先把自己造的位移清零再量左沿（getBoundingClientRect 含所有祖先的 padding/transform，
+      offsetLeft 链在实机上会量短，导致只挪了一点、右沿被挤出屏幕） */
+   de.style.setProperty('--blx','0px');
+   var left=c.getBoundingClientRect().left;
+   if(!isFinite(left)||Math.abs(left)>vw)left=0;
+   left=Math.round(left*10)/10;
+   var w=vw+'px', x=(-left)+'px';
+   var wChanged=(w!==curW);
+   if(wChanged){curW=w;de.style.setProperty('--blw',w);}
+   /* 关键：每次量完都要写回 --blx —— 上面为量位置已经把它清零，若沿用“值没变就跳过”会永远停在 0 */
+   de.style.setProperty('--blx',x);
+   if(wChanged){try{window.dispatchEvent(new Event('resize'));}catch(e){}}
+   if(x!==curX){curX=x;
+     if(typeof window.__bleedRedraw==='function'){try{window.__bleedRedraw();}catch(e){}}}
+   /* v322 兜底复核：右沿仍越界时按差值收窄并重画（宁可右侧留一条白，也不把图挤出屏幕） */
+   var rr=c.getBoundingClientRect(),over=Math.round((rr.right-vw)*10)/10;
+   if(over>0.5&&vw-over>60){var nw=vw-over;curW=nw+'px';de.style.setProperty('--blw',nw+'px');
+     try{window.dispatchEvent(new Event('resize'));}catch(e){}
      if(typeof window.__bleedRedraw==='function'){try{window.__bleedRedraw();}catch(e){}}}
    return true;}
  function tick(){apply();if(++tries>20)clearInterval(iv);}
